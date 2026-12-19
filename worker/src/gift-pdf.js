@@ -85,7 +85,28 @@ function wrap(text, font, size) {
   return lines;
 }
 
-/** card: { greeting, recipient, sender, stay, extra, message, value, code } - all strings */
+const WEBSITE = 'thecabinsatcountryroad.com';
+const CONTACT = 'To book: (303) 674-1901 or info@thecabinsatcountryroad.com';
+const CABINS_URL = 'https://thecabinsatcountryroad.com/cabins.html?utm_source=gift-card&utm_medium=pdf';
+
+/** Tappable areas: photo, logo and web address open the site; phone and email do what they say. */
+function links() {
+  const contactLeft = CENTER - width(CONTACT, 'body', 7.6) / 2;
+  const at = (part) => contactLeft + width(CONTACT.slice(0, CONTACT.indexOf(part)), 'body', 7.6);
+  const half = width(WEBSITE, 'bold', 11) / 2;
+  const phone = '(303) 674-1901';
+  const email = 'info@thecabinsatcountryroad.com';
+  return [
+    [0, 0, PHOTO_W, H, CABINS_URL],
+    [CENTER - 70, H - 80, CENTER + 70, H - 26, CABINS_URL],
+    [CENTER - half - 4, 50, CENTER + half + 4, 67, CABINS_URL],
+    [at(phone), 37, at(phone) + width(phone, 'body', 7.6), 48, 'tel:+13036741901'],
+    [at(email), 37, at(email) + width(email, 'body', 7.6), 48, `mailto:${email}`],
+  ].map(([x1, y1, x2, y2, uri]) =>
+    `<< /Type /Annot /Subtype /Link /Rect [${[x1, y1, x2, y2].map((n) => n.toFixed(1)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`).join(' ');
+}
+
+/** card: { greeting, recipient, sender, stay, extra, message, value, code, terms } - all strings */
 function drawing(card) {
   const [lw, lh] = meta.images.logo;
   const logoH = 50;
@@ -112,15 +133,16 @@ function drawing(card) {
     s += centered(printable(card.extra), 'body', 9.5, y, INK);
   }
   const blockH = message.length * 14 + (message.length ? 8 : 0) + 8;
-  let my = y - 10 - Math.max(0, (y - 10 - 92 - blockH) / 2) - 8;
+  let my = y - 10 - Math.max(0, (y - 10 - 104 - blockH) / 2) - 8;
   for (const line of message) { s += centered(line, 'italic', 10.5, my, INK); my -= 14; }
   if (message.length) my -= 6;
   s += centered(sender.text, 'bold', sender.size, my, INK);
 
-  s += `q ${GREEN} RG 0.4 w ${CENTER - 120} 80 m ${CENTER + 120} 80 l S Q\n`;
-  s += centered(`${card.value}   ·   ${card.code}`, 'bold', 12.5, 61, GREEN, 0.6);
-  s += centered('To book: (303) 674-1901 or info@thecabinsatcountryroad.com', 'body', 7.6, 44, INK);
-  s += centered(card.terms, 'body', 7.6, 32, INK);
+  s += `q ${GREEN} RG 0.4 w ${CENTER - 120} 93 m ${CENTER + 120} 93 l S Q\n`;
+  s += centered(`${card.value}   ·   ${card.code}`, 'bold', 12.5, 74, GREEN, 0.6);
+  s += centered(WEBSITE, 'bold', 11, 55, GREEN);
+  s += centered(CONTACT, 'body', 7.6, 40, INK);
+  s += centered(card.terms, 'body', 7.6, 28, INK);
   return s;
 }
 
@@ -157,7 +179,7 @@ export function giftCardPdf(card) {
   }
   add('<< /Title (Gift card - The Cabins at Country Road) >>');
   const infoId = objects.length;
-  objects[2] = [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents 4 0 R /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${imageRefs.join(' ')} >> >> >>`];
+  objects[2] = [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents 4 0 R /Annots [${links()}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${imageRefs.join(' ')} >> >> >>`];
 
   const chunks = [latin1('%PDF-1.5\n%\xE2\xE3\xCF\xD3\n')];
   let offset = chunks[0].length;

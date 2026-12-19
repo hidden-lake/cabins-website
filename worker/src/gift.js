@@ -154,7 +154,7 @@ async function stripe(env, path, form, idempotencyKey) {
   return data;
 }
 
-async function checkout(env, body) {
+async function checkout(env, body, origin) {
   const order = readOrder(body);
   const id = crypto.randomUUID();
   const row = { id, code: newCode(), created_at: Date.now(), ...order };
@@ -162,7 +162,9 @@ async function checkout(env, body) {
   await env.DB.prepare(`INSERT INTO gift_cards (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`)
     .bind(...Object.values(row)).run();
 
-  const page = `${env.SITE_URL || SITE}/gift-certificates.html`;
+  // A local preview gets its buyer back; everyone else returns to the live site
+  const local = /^http:\/\/(localhost|127\.0\.0\.1):8000$/.test(origin || '') && origin;
+  const page = `${env.SITE_URL || local || SITE}/gift-certificates.html`;
   const form = new URLSearchParams({
     mode: 'payment',
     submit_type: 'pay',
@@ -304,7 +306,7 @@ export async function handleGift(request, env, ctx, url, reply) {
     let body;
     try { body = await request.json(); } catch { return reply(400, { error: 'Invalid request.' }); }
     try {
-      return reply(200, { url: await checkout(env, body) });
+      return reply(200, { url: await checkout(env, body, request.headers.get('Origin')) });
     } catch (err) {
       if (err instanceof UserError) return reply(400, { error: err.message });
       console.error('Gift checkout failed', err.message);
