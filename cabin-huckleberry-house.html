@@ -21,6 +21,116 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/pikaday.css">
   <link rel="stylesheet" href="css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-huckleberry-house.html#cabin",
+        "name": "The Huckleberry House",
+        "description": "The Huckleberry House - Creekside cabin for 2-4 guests with spiral staircase loft bedrooms, private patio dining on Bear Creek in Evergreen, Colorado.",
+        "url": "https://thecabinsatcountryroad.com/cabin-huckleberry-house.html",
+        "image": "https://thecabinsatcountryroad.com/images/cabins/huckleberry-house/IMG_0150.jpeg",
+        "containedInPlace": {
+          "@id": "https://thecabinsatcountryroad.com/#lodging"
+        },
+        "floorSize": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "FTK"
+        },
+        "occupancy": {
+          "@type": "QuantitativeValue",
+          "maxValue": 4
+        },
+        "bed": [
+          {
+            "@type": "BedDetails",
+            "typeOfBed": "King",
+            "numberOfBeds": 1
+          },
+          {
+            "@type": "BedDetails",
+            "typeOfBed": "Twin",
+            "numberOfBeds": 2
+          }
+        ],
+        "petsAllowed": false,
+        "smokingAllowed": false,
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Refrigerator",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Microwave",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Full kitchen",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fireplace",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Free WiFi",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Air conditioning",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Smart TV",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Coffee maker",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Hairdryer",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Private entrance",
+            "value": true
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cabins",
+            "item": "https://thecabinsatcountryroad.com/cabins.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "The Huckleberry House",
+            "item": "https://thecabinsatcountryroad.com/cabin-huckleberry-house.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -29,6 +139,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WZKPWGQLNG');
   </script>
+  <script src="js/tracking.js"></script>
 </head>
 <body>
   <header class="header">
@@ -40,7 +151,7 @@
           <li><a href="cabins.html">Cabins</a></li>
           <li><a href="gallery.html">Gallery</a></li>
           <li><a href="enhancements.html">Enhancements</a></li>
-          
+          <li><a href="gift-certificates.html">Gift Cards</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <div class="nav-book"><a href="https://book.thecabinsatcountryroad.com" class="btn btn-primary" target="_blank">Book Now</a></div>
@@ -73,7 +184,7 @@
         {"src": "images/cabins/huckleberry-house/IMG_0159.jpeg", "alt": "Bedroom details", "caption": "Cozy bedroom details"},
         {"src": "images/cabins/huckleberry-house/IMG_0172.jpeg", "alt": "Interior hallway", "caption": "Beautiful interior details"},
         {"src": "images/cabins/huckleberry-house/IMG_0174.jpeg", "alt": "Bathroom details", "caption": "Mountain cabin bathroom"},
-        {"src": "images/cabins/huckleberry-house/IMG_0189.jpeg", "alt": "Kitchen island", "caption": "Kitchen with granite countertops"}
+        {"src": "images/cabins/huckleberry-house/IMG_0189.jpeg", "alt": "Bathroom vanity", "caption": "Bathroom with granite vanity"}
       ]'>
         <div class="cabin-gallery-featured placeholder-image">
           <span>Loading gallery...</span>
@@ -90,7 +201,6 @@
           <p>This cabin is a romantic getaway for two, or with the option of a second bedroom is perfect for a party of 3 or 4. The Huckleberry House sits closest to the creek, with its own private patio for creekside dining and relaxing. You can't get any closer to the creek than this!</p>
           <p>Spiral staircase to the sleeping shanties — two loft bedrooms overlooking the creek, luxurious king size bed, two twin bed accommodations, wood floors, pine walls and ceilings, luxurious linens, and rustic elegant decor.</p>
           <p>One bath with river rock tub/shower, granite topped private vanity and sink, and full length mirror.</p>
-          <p><em>Additional rates apply for more than 2 guests.</em></p>
 
           <h2 style="margin-top: 2rem;">Amenities</h2>
           <div class="cabin-amenities">
@@ -104,6 +214,12 @@
             <div class="amenity-item"><span>&#10003;</span> Creekside Patio</div>
             <div class="amenity-item"><span>&#10003;</span> Hairdryer</div>
             <div class="amenity-item"><span>&#10003;</span> Keurig Coffee Maker</div>
+            <div class="amenity-item"><span>&#10003;</span> 850 Square Feet</div>
+            <div class="amenity-item"><span>&#10003;</span> Air Conditioning in Bedrooms</div>
+            <div class="amenity-item"><span>&#10003;</span> Linens &amp; Towels</div>
+            <div class="amenity-item"><span>&#10003;</span> Shared Hot Tub &amp; Sauna</div>
+            <div class="amenity-item"><span>&#10003;</span> Breakfast Delivery (Order Ahead)</div>
+            <div class="amenity-item"><span>&#10003;</span> Free Parking</div>
           </div>
         </div>
 
@@ -112,8 +228,8 @@
             <h3>Book Your Stay</h3>
             <div class="booking-card-price">
               <span class="starting-at">Starting at</span>
-              <div class="price">$375<span>/night</span></div>
-              <span class="min-stay">2 night minimum</span>
+              <div class="price">$350<span>/night</span></div>
+              <span class="min-stay">2 night minimum on most dates</span>
             </div>
             <form>
               <div class="bw-dates">
@@ -170,9 +286,10 @@
       </div>
       <nav class="footer-nav">
         <a href="cabins.html">Cabins</a>
+        <a href="rates.html">Rates</a>
         <a href="gallery.html">Gallery</a>
         <a href="enhancements.html">Enhancements</a>
-        <a href="gift-certificates.html">Gift Certificates</a>
+        <a href="gift-certificates.html">Gift Cards</a>
         <a href="weddings.html">Weddings</a>
         <a href="evergreen.html">Evergreen</a>
         <a href="faq.html">FAQ</a>

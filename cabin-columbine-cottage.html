@@ -21,6 +21,116 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/pikaday.css">
   <link rel="stylesheet" href="css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-columbine-cottage.html#cabin",
+        "name": "The Columbine Cottage",
+        "description": "The Columbine Cottage - Our newest luxury cabin with soaking tub, steam shower, and chef kitchen. Sleeps 4 guests in 2 bedrooms.",
+        "url": "https://thecabinsatcountryroad.com/cabin-columbine-cottage.html",
+        "image": "https://thecabinsatcountryroad.com/images/cabins/columbine/IMG_0598.jpg",
+        "containedInPlace": {
+          "@id": "https://thecabinsatcountryroad.com/#lodging"
+        },
+        "floorSize": {
+          "@type": "QuantitativeValue",
+          "value": 1500,
+          "unitCode": "FTK"
+        },
+        "occupancy": {
+          "@type": "QuantitativeValue",
+          "maxValue": 4
+        },
+        "bed": [
+          {
+            "@type": "BedDetails",
+            "typeOfBed": "King",
+            "numberOfBeds": 2
+          }
+        ],
+        "petsAllowed": false,
+        "smokingAllowed": false,
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Refrigerator",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Microwave",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Full kitchen",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Dishwasher",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fireplace",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Free WiFi",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Air conditioning",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Smart TV",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Coffee maker",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Hairdryer",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Private entrance",
+            "value": true
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cabins",
+            "item": "https://thecabinsatcountryroad.com/cabins.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "The Columbine Cottage",
+            "item": "https://thecabinsatcountryroad.com/cabin-columbine-cottage.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -29,6 +139,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WZKPWGQLNG');
   </script>
+  <script src="js/tracking.js"></script>
 </head>
 <body>
   <!-- Header -->
@@ -41,7 +152,7 @@
           <li><a href="cabins.html">Cabins</a></li>
           <li><a href="gallery.html">Gallery</a></li>
           <li><a href="enhancements.html">Enhancements</a></li>
-          
+          <li><a href="gift-certificates.html">Gift Cards</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <div class="nav-book">
@@ -158,6 +269,13 @@
             <div class="amenity-item">
               <span>&#10003;</span> Keurig Coffee Maker
             </div>
+            <div class="amenity-item"><span>&#10003;</span> 1,500 Square Feet</div>
+            <div class="amenity-item"><span>&#10003;</span> Dishwasher</div>
+            <div class="amenity-item"><span>&#10003;</span> Air Conditioning in Bedrooms</div>
+            <div class="amenity-item"><span>&#10003;</span> Linens &amp; Towels</div>
+            <div class="amenity-item"><span>&#10003;</span> Shared Hot Tub &amp; Sauna</div>
+            <div class="amenity-item"><span>&#10003;</span> Breakfast Delivery (Order Ahead)</div>
+            <div class="amenity-item"><span>&#10003;</span> Free Parking</div>
           </div>
         </div>
 
@@ -166,8 +284,8 @@
             <h3>Book Your Stay</h3>
             <div class="booking-card-price">
               <span class="starting-at">Starting at</span>
-              <div class="price">$475<span>/night</span></div>
-              <span class="min-stay">2 night minimum</span>
+              <div class="price">$650<span>/night</span></div>
+              <span class="min-stay">2 night minimum on most dates</span>
             </div>
             <form>
               <div class="bw-dates">
@@ -239,9 +357,10 @@
       </div>
       <nav class="footer-nav">
         <a href="cabins.html">Cabins</a>
+        <a href="rates.html">Rates</a>
         <a href="gallery.html">Gallery</a>
         <a href="enhancements.html">Enhancements</a>
-        <a href="gift-certificates.html">Gift Certificates</a>
+        <a href="gift-certificates.html">Gift Cards</a>
         <a href="weddings.html">Weddings</a>
         <a href="evergreen.html">Evergreen</a>
         <a href="faq.html">FAQ</a>

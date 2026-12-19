@@ -21,6 +21,106 @@
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/pikaday.css">
   <link rel="stylesheet" href="css/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-bootlegger-barn.html#cabin",
+        "name": "The Bootlegger Barn",
+        "description": "The Bootlegger Barn - Restored prohibition-era barn with whisky barrel shower, stained glass, and creek views in Evergreen, Colorado.",
+        "url": "https://thecabinsatcountryroad.com/cabin-bootlegger-barn.html",
+        "image": "https://thecabinsatcountryroad.com/images/cabins/barn/staircase.jpg",
+        "containedInPlace": {
+          "@id": "https://thecabinsatcountryroad.com/#lodging"
+        },
+        "floorSize": {
+          "@type": "QuantitativeValue",
+          "value": 475,
+          "unitCode": "FTK"
+        },
+        "occupancy": {
+          "@type": "QuantitativeValue",
+          "maxValue": 2
+        },
+        "bed": [
+          {
+            "@type": "BedDetails",
+            "typeOfBed": "Queen",
+            "numberOfBeds": 1
+          }
+        ],
+        "petsAllowed": false,
+        "smokingAllowed": false,
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Refrigerator",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Microwave",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fireplace",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Free WiFi",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Air conditioning",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Smart TV",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Coffee maker",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Hairdryer",
+            "value": true
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Private entrance",
+            "value": true
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Cabins",
+            "item": "https://thecabinsatcountryroad.com/cabins.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "The Bootlegger Barn",
+            "item": "https://thecabinsatcountryroad.com/cabin-bootlegger-barn.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -29,6 +129,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WZKPWGQLNG');
   </script>
+  <script src="js/tracking.js"></script>
 </head>
 <body>
   <header class="header">
@@ -40,7 +141,7 @@
           <li><a href="cabins.html">Cabins</a></li>
           <li><a href="gallery.html">Gallery</a></li>
           <li><a href="enhancements.html">Enhancements</a></li>
-          
+          <li><a href="gift-certificates.html">Gift Cards</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <div class="nav-book"><a href="https://book.thecabinsatcountryroad.com" class="btn btn-primary" target="_blank">Book Now</a></div>
@@ -54,7 +155,7 @@
       <div class="cabin-detail-header">
         <div class="cabin-detail-title">
           <h1>The Bootlegger Barn</h1>
-          <div class="cabin-detail-meta"><span>2 Guests</span><span>|</span><span>1 Bedroom</span><span>|</span><span>No Kitchen</span></div>
+          <div class="cabin-detail-meta"><span>2 Guests</span><span>|</span><span>1 Bedroom</span><span>|</span><span>Kitchenette</span></div>
         </div>
       </div>
 
@@ -88,7 +189,7 @@
           <h2>About This Cabin</h2>
           <p>Imagine the time of Prohibition when our Colorado Outlaws were concocting their moonshine in this very barn. As we lovingly restored this old barn, we unearthed various bottles, and with this, a great cabin was born.</p>
           <p>Enter the Bootlegger's Barn, a rustic yet elegant retreat bringing you back to another era in time. Imagine a wall of whisky barrels full of cascading fresh mountain water for your shower. Reclaimed wood floors. Lead pane stained glass windows. An open bedroom upstairs loft with a queen size feather bed with amazing views of Bear Creek.</p>
-          <p>Amenities include a flat-screen TV, wood deck, gas fireplace, and no cooking facilities.</p>
+          <p>Amenities include a flat-screen TV, wood deck, gas fireplace, and a kitchenette with a refrigerator, microwave and toaster. There is no stove or oven.</p>
           <p>This is an adults-only cabin.</p>
 
           <h2 style="margin-top: 2rem;">Amenities</h2>
@@ -96,11 +197,17 @@
             <div class="amenity-item"><span>&#10003;</span> Gas Fireplace</div>
             <div class="amenity-item"><span>&#10003;</span> Queen Bed</div>
             <div class="amenity-item"><span>&#10003;</span> Smart TV & WiFi</div>
-            <div class="amenity-item"><span>&#10003;</span> No Kitchen</div>
+            <div class="amenity-item"><span>&#10003;</span> Refrigerator, Microwave &amp; Toaster</div>
             <div class="amenity-item"><span>&#10003;</span> Historic Character</div>
             <div class="amenity-item"><span>&#10003;</span> High Ceilings</div>
             <div class="amenity-item"><span>&#10003;</span> Hairdryer</div>
             <div class="amenity-item"><span>&#10003;</span> Keurig Coffee Maker</div>
+            <div class="amenity-item"><span>&#10003;</span> 475 Square Feet</div>
+            <div class="amenity-item"><span>&#10003;</span> Air Conditioning in Bedroom</div>
+            <div class="amenity-item"><span>&#10003;</span> Linens &amp; Towels</div>
+            <div class="amenity-item"><span>&#10003;</span> Shared Hot Tub &amp; Sauna</div>
+            <div class="amenity-item"><span>&#10003;</span> Breakfast Delivery (Order Ahead)</div>
+            <div class="amenity-item"><span>&#10003;</span> Free Parking</div>
           </div>
         </div>
 
@@ -109,8 +216,8 @@
             <h3>Book Your Stay</h3>
             <div class="booking-card-price">
               <span class="starting-at">Starting at</span>
-              <div class="price">$325<span>/night</span></div>
-              <span class="min-stay">2 night minimum</span>
+              <div class="price">$250<span>/night</span></div>
+              <span class="min-stay">2 night minimum on most dates</span>
             </div>
             <form>
               <div class="bw-dates">
@@ -167,9 +274,10 @@
       </div>
       <nav class="footer-nav">
         <a href="cabins.html">Cabins</a>
+        <a href="rates.html">Rates</a>
         <a href="gallery.html">Gallery</a>
         <a href="enhancements.html">Enhancements</a>
-        <a href="gift-certificates.html">Gift Certificates</a>
+        <a href="gift-certificates.html">Gift Cards</a>
         <a href="weddings.html">Weddings</a>
         <a href="evergreen.html">Evergreen</a>
         <a href="faq.html">FAQ</a>

@@ -1,0 +1,25 @@
+{
+  "_note": "Gift card prices in cents. Used by gift-certificates.html AND bundled into worker/ at deploy time - after editing, deploy the site and redeploy the worker. Nightly values are the November to mid-May rates (highest regular weekday and weekend rate) plus 4.6% sales tax, rounded up.",
+  "nightly": {
+    "2": { "weeknight": 31000, "weekend": 34000 },
+    "4": { "weeknight": 42000, "weekend": 47500 }
+  },
+  "covers": {
+    "2": "Covers our six two-guest cabins on most dates from November to mid-May, tax included. On other dates, it goes toward the stay.",
+    "4": "Covers The Huckleberry House on most dates from November to mid-May, tax included. On other dates, or in The Columbine Cottage, it goes toward the stay."
+  },
+  "terms": "Covers most dates November to mid-May. Never expires.",
+  "maxNights": 14,
+  "extras": [5000, 10000, 20000],
+  "maxExtra": 100000,
+  "maxMessage": 200,
+  "maxDaysAhead": 365,
+  "occasions": {
+    "birthday": { "label": "Birthday", "greeting": "Happy Birthday" },
+    "anniversary": { "label": "Anniversary", "greeting": "Happy Anniversary" },
+    "wedding": { "label": "Wedding", "greeting": "Congratulations" },
+    "holiday": { "label": "Holidays", "greeting": "Happy Holidays" },
+    "thank-you": { "label": "Thank you", "greeting": "Thank You" },
+    "just-because": { "label": "Just because", "greeting": "Just Because" }
+  }
+}

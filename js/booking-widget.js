@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var enddate = formatDate(checkout);
 
       var url = EVIIVO_BASE + '?startdate=' + startdate + '&enddate=' + enddate + '&adults1=' + guests + '&children1=0';
-      window.open(url, '_blank');
+      openBooking(url, startdate, enddate);
     });
   }
 
@@ -139,8 +139,16 @@ document.addEventListener('DOMContentLoaded', function () {
       var enddate = formatDate(checkout);
 
       var url = EVIIVO_BASE + '?startdate=' + startdate + '&enddate=' + enddate + '&adults1=2&children1=0';
-      window.open(url, '_blank');
+      openBooking(url, startdate, enddate);
     });
+  }
+
+  function openBooking(url, startdate, enddate) {
+    if (window.CRC) {
+      url = window.CRC.bookingUrl(url);
+      window.CRC.startBooking({ link_url: url, link_text: 'Date search', location: 'booking widget', check_in: startdate, check_out: enddate });
+    }
+    window.open(url, '_blank');
   }
 
   function formatDate(date) {

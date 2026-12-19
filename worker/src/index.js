@@ -13,8 +13,12 @@
  *   note: "optional special request"
  * }
  * → { url: "https://checkout.stripe.com/..." }  or  { error: "..." }
+ *
+ * Gift cards (/gift/*) live in gift.js and the staff list (/admin) in admin.js.
  */
 import catalog from '../../data/enhancements.json';
+import { handleGift, runGiftCron } from './gift.js';
+import { handleAdmin } from './admin.js';
 
 const SITE = 'https://thecabinsatcountryroad.com';
 // Pages guests can be returned to after Stripe checkout
@@ -186,8 +190,15 @@ async function listOrders(env, cabin, checkin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runGiftCron(env));
+  },
+
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
+    const url = new URL(request.url);
+
+    if (url.pathname === '/admin') return handleAdmin(request, env, url);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
@@ -196,11 +207,13 @@ export default {
     if (origin && !ALLOWED_ORIGINS.includes(origin)) {
       return json(403, { error: 'Forbidden.' }, origin);
     }
+    if (url.pathname.startsWith('/gift/')) {
+      return handleGift(request, env, ctx, url, (status, body) => json(status, body, origin));
+    }
     if (!env.STRIPE_SECRET_KEY) {
       return json(500, { error: 'Checkout is not configured yet.' }, origin);
     }
 
-    const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/orders') {
       const cabin = (url.searchParams.get('cabin') || '').trim();
       const checkin = (url.searchParams.get('checkin') || '').trim();
