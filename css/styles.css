@@ -226,6 +226,13 @@ p {
   color: var(--color-primary);
 }
 
+/* Tablets: six links and the button on one row */
+@media (min-width: 769px) and (max-width: 992px) {
+  .nav-menu { gap: 0; }
+  .nav-menu > li > a { padding: 0.375rem 0.4rem; font-size: 0.6875rem; letter-spacing: 0.5px; white-space: nowrap; }
+  .nav-book .btn { padding-left: 0.75rem; padding-right: 0.75rem; letter-spacing: 0.5px; white-space: nowrap; }
+}
+
 /* Dropdown Menu */
 .dropdown {
   position: relative;
