@@ -11,7 +11,7 @@
  */
 import config from '../../data/gift-cards.json';
 import { giftCardPdf, printable } from './gift-pdf.js';
-import { sendRecipientEmail, sendBuyerEmail, sendFailureAlert } from './gift-email.js';
+import { sendRecipientEmail, sendBuyerEmail, sendFailureAlert, wasAccepted } from './gift-email.js';
 
 const SITE = 'https://thecabinsatcountryroad.com';
 const PHONE = '(303) 674-1901';
@@ -20,6 +20,7 @@ const SEND_HOUR = 8;
 const MAX_ATTEMPTS = 24; // one every 5 minutes: two hours of retries
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
+const RETRY_AFTER = 10 * MINUTE; // how long a run may hold a card before another takes over
 const EMAIL_RE = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\]]{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WORDS = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen' };
@@ -235,37 +236,68 @@ export function cardFor(row) {
   };
 }
 
-/** Email the card to its recipient if it's due. The claim stops two runs sending it twice. */
-async function deliver(env, row, now = Date.now()) {
-  if (row.status !== 'scheduled' || row.send_at > now) return;
-  const claim = await env.DB.prepare(
-    "UPDATE gift_cards SET status = 'sending', claimed_at = ?, attempts = attempts + 1 WHERE id = ? AND status = 'scheduled'"
-  ).bind(now, row.id).run();
-  if (claim.meta.changes !== 1) return;
+/** Email the card to its recipient if it's due. The claim stops two runs sending it twice,
+ *  and returns the row as it is now, so a just-corrected address is the one used. */
+async function deliver(env, { id }, now = Date.now()) {
+  const row = await env.DB.prepare(
+    "UPDATE gift_cards SET status = 'sending', claimed_at = ?, attempts = attempts + 1 WHERE id = ? AND status = 'scheduled' AND send_at <= ? RETURNING *"
+  ).bind(now, id, now).first();
+  if (!row) return;
   try {
     await sendRecipientEmail(env, row, cardFor(row), giftCardPdf(cardFor(row)));
-    await env.DB.prepare("UPDATE gift_cards SET status = 'sent', sent_at = ?, last_error = '' WHERE id = ?")
-      .bind(Date.now(), row.id).run();
   } catch (err) {
-    const gaveUp = err.permanent || row.attempts + 1 >= MAX_ATTEMPTS;
-    console.error('Gift card email failed', row.id, err.message);
-    await env.DB.prepare('UPDATE gift_cards SET status = ?, last_error = ? WHERE id = ?')
-      .bind(gaveUp ? 'failed' : 'scheduled', String(err.message).slice(0, 300), row.id).run();
-    if (gaveUp) await sendFailureAlert(env, row, err.message).catch(() => {});
+    const gaveUp = err.permanent || row.attempts >= MAX_ATTEMPTS;
+    console.error('Gift card email failed', id, err.message);
+    await env.DB.prepare('UPDATE gift_cards SET status = ?, last_error = ?, alert_pending = ? WHERE id = ?')
+      .bind(gaveUp ? 'failed' : 'scheduled', String(err.message).slice(0, 300), gaveUp ? 1 : 0, id).run();
+    if (gaveUp) await alertStaff(env);
+    return;
+  }
+  // If this write fails the row stays 'sending', and releaseStuck() finds the email in Postmark
+  await markSent(env, id).catch((err) => console.error('Sent but not recorded', id, err.message));
+}
+
+const markSent = (env, id) =>
+  env.DB.prepare("UPDATE gift_cards SET status = 'sent', sent_at = ?, last_error = '' WHERE id = ?").bind(Date.now(), id).run();
+
+/** Cards left 'sending' by a run that died: ask Postmark whether the email went before trying again. */
+async function releaseStuck(env, now) {
+  const { results } = await env.DB.prepare("SELECT * FROM gift_cards WHERE status = 'sending' AND claimed_at < ? LIMIT 5").bind(now - RETRY_AFTER).all();
+  for (const row of results) {
+    try {
+      if (await wasAccepted(env, row)) await markSent(env, row.id);
+      else await env.DB.prepare("UPDATE gift_cards SET status = 'scheduled' WHERE id = ? AND status = 'sending' AND claimed_at = ?").bind(row.id, row.claimed_at).run();
+    } catch (err) {
+      console.error('Could not check a stuck card', row.id, err.message); // next run tries again
+    }
   }
 }
 
-async function tellBuyer(env, row) {
-  if (row.status === 'pending' || row.buyer_emailed) return;
-  const claim = await env.DB.prepare('UPDATE gift_cards SET buyer_emailed = 1 WHERE id = ? AND buyer_emailed = 0').bind(row.id).run();
-  if (claim.meta.changes !== 1) return;
+async function alertStaff(env) {
+  const { results } = await env.DB.prepare("SELECT * FROM gift_cards WHERE alert_pending = 1 AND status = 'failed' LIMIT 5").all();
+  for (const row of results) {
+    try {
+      await sendFailureAlert(env, row, row.last_error);
+      await env.DB.prepare('UPDATE gift_cards SET alert_pending = 0 WHERE id = ?').bind(row.id).run();
+    } catch (err) {
+      console.error('Staff alert failed', row.id, err.message); // still pending, so cron retries
+    }
+  }
+}
+
+/** Send the buyer's copy. An attempt that fails or dies is repeated after RETRY_AFTER. */
+async function tellBuyer(env, { id }, now = Date.now()) {
+  const row = await env.DB.prepare(
+    'UPDATE gift_cards SET buyer_claimed_at = ? WHERE id = ? AND buyer_emailed = 0 AND paid_at IS NOT NULL AND buyer_claimed_at < ? RETURNING *'
+  ).bind(now, id, now - RETRY_AFTER).first();
+  if (!row) return;
   try {
     await sendBuyerEmail(env, row, cardFor(row), giftCardPdf(cardFor(row)));
   } catch (err) {
-    console.error('Buyer email failed', row.id, err.message);
-    // A rejected address won't start working; anything else is worth another go
-    if (!err.permanent) await env.DB.prepare('UPDATE gift_cards SET buyer_emailed = 0 WHERE id = ?').bind(row.id).run();
+    console.error('Buyer email failed', id, err.message);
+    if (!err.permanent) return; // a rejected address won't start working; anything else might
   }
+  await env.DB.prepare('UPDATE gift_cards SET buyer_emailed = 1 WHERE id = ?').bind(id).run();
 }
 
 /** Server-side copy of the browser's order_created event; same id, so OpenAI counts one. */
@@ -346,24 +378,27 @@ export async function runGiftCron(env, now = Date.now()) {
   if (!giftsConfigured(env)) return;
   const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
 
-  // A run that died mid-send: release it
-  await env.DB.prepare("UPDATE gift_cards SET status = 'scheduled' WHERE status = 'sending' AND claimed_at < ?").bind(now - 10 * MINUTE).run();
+  await releaseStuck(env, now);
   // Never reached Stripe
   await env.DB.prepare("DELETE FROM gift_cards WHERE status = 'pending' AND stripe_session_id IS NULL AND created_at < ?").bind(now - DAY).run();
 
-  // Oldest-checked first isn't needed: Stripe sessions expire after an hour, so this list stays short
-  for (const row of await all("SELECT * FROM gift_cards WHERE status = 'pending' AND stripe_session_id IS NOT NULL AND created_at < ? ORDER BY created_at LIMIT 15", now - 2 * MINUTE)) {
+  // Longest-unchecked first, so open checkouts can't hold up a paid one
+  const unpaid = await all(
+    "UPDATE gift_cards SET checked_at = ? WHERE id IN (SELECT id FROM gift_cards WHERE status = 'pending' AND stripe_session_id IS NOT NULL AND created_at < ? ORDER BY checked_at, created_at LIMIT 15) RETURNING *",
+    now, now - 2 * MINUTE);
+  for (const row of unpaid) {
     await confirmPayment(env, row).catch((err) => console.error('Payment check failed', row.id, err.message));
   }
-  for (const row of await all("SELECT * FROM gift_cards WHERE buyer_emailed = 0 AND paid_at IS NOT NULL LIMIT 5")) await tellBuyer(env, row);
-  for (const row of await all("SELECT * FROM gift_cards WHERE status = 'scheduled' AND send_at <= ? ORDER BY send_at LIMIT 10", now)) await deliver(env, row, now);
+  for (const row of await all('SELECT id FROM gift_cards WHERE buyer_emailed = 0 AND paid_at > ? AND buyer_claimed_at < ? ORDER BY buyer_claimed_at LIMIT 5', now - 7 * DAY, now - RETRY_AFTER)) await tellBuyer(env, row, now);
+  for (const row of await all("SELECT id FROM gift_cards WHERE status = 'scheduled' AND send_at <= ? ORDER BY send_at LIMIT 10", now)) await deliver(env, row, now);
+  await alertStaff(env);
 }
 
 /** Staff action: send (or re-send) a card now, optionally to a corrected address. */
 export async function resend(env, id, address) {
   const to = email(address, 'Add an email address.');
   const done = await env.DB.prepare(
-    "UPDATE gift_cards SET status = 'scheduled', send_at = 0, attempts = 0, last_error = '', recipient_email = ? WHERE id = ? AND status IN ('scheduled', 'sent', 'failed')"
+    "UPDATE gift_cards SET status = 'scheduled', send_at = 0, attempts = 0, last_error = '', alert_pending = 0, recipient_email = ? WHERE id = ? AND status IN ('scheduled', 'sent', 'failed')"
   ).bind(to, id).run();
   if (done.meta.changes !== 1) throw new UserError('That card is being sent right now. Try again in a few minutes.');
   await deliver(env, await byId(env, id));

@@ -52,8 +52,10 @@
     return new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }
   function isoDay(daysAhead) {
-    var d = new Date(Date.now() + daysAhead * 864e5);
-    return d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+    // Step the Denver calendar day, not 24-hour blocks, which drift when clocks change
+    var d = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + daysAhead);
+    return d.toISOString().slice(0, 10);
   }
 
   // ---- Drawing ----

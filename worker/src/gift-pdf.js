@@ -116,10 +116,13 @@ function drawing(card) {
   s += `q ${GREEN} RG 0.6 w ${PHOTO_W + 14} 14 ${W - PHOTO_W - 28} ${H - 28} re S Q\n`;
   s += `q ${logoW.toFixed(2)} 0 0 ${logoH} ${(CENTER - logoW / 2).toFixed(2)} ${H - 28 - logoH} cm /logo Do Q\n`;
 
-  const name = fit(printable(card.recipient), 'heading', 29, 15);
+  const name = fit(printable(card.recipient), 'heading', 29, 11);
   const stay = fit(printable(card.stay), 'heading', 17, 12);
   const sender = fit(`From ${printable(card.sender)}`, 'bold', 9.5, 7.5);
-  const message = wrap(printable(card.message), 'italic', 10.5).slice(0, 6);
+  let size = 10.5; // long messages get smaller until all of it fits
+  let message = wrap(printable(card.message), 'italic', size);
+  while (message.length * size * 1.33 > 85) { size -= 0.5; message = wrap(printable(card.message), 'italic', size); }
+  const lineH = size * 1.33;
 
   // Top block hangs from the logo, message block is centred in what's left
   let y = H - 106;
@@ -132,9 +135,9 @@ function drawing(card) {
     y -= 16;
     s += centered(printable(card.extra), 'body', 9.5, y, INK);
   }
-  const blockH = message.length * 14 + (message.length ? 8 : 0) + 8;
+  const blockH = message.length * lineH + (message.length ? 8 : 0) + 8;
   let my = y - 10 - Math.max(0, (y - 10 - 104 - blockH) / 2) - 8;
-  for (const line of message) { s += centered(line, 'italic', 10.5, my, INK); my -= 14; }
+  for (const line of message) { s += centered(line, 'italic', size, my, INK); my -= lineH; }
   if (message.length) my -= 6;
   s += centered(sender.text, 'bold', sender.size, my, INK);
 

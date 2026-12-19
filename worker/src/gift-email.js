@@ -11,12 +11,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const longDate = (day) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-async function send(env, { to, cc, subject, html, text, pdf, code }) {
+async function send(env, { to, cc, subject, html, text, pdf, code, delivery }) {
   const res = await fetch(`${env.POSTMARK_API || 'https://api.postmarkapp.com'}/email`, {
     method: 'POST',
     headers: { 'X-Postmark-Server-Token': env.POSTMARK_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      From: FROM, ReplyTo: INBOX, To: to, Cc: cc, Subject: subject, HtmlBody: html, TextBody: text, MessageStream: 'outbound', Tag: 'gift-card',
+      From: FROM, ReplyTo: INBOX, To: to, Cc: cc, Subject: subject, HtmlBody: html, TextBody: text, MessageStream: 'outbound', Tag: 'gift-card', Metadata: delivery && { delivery },
       Attachments: pdf && [{ Name: `gift-card-${code}.pdf`, Content: Buffer.from(pdf).toString('base64'), ContentType: 'application/pdf' }],
     }),
   });
@@ -25,6 +25,19 @@ async function send(env, { to, cc, subject, html, text, pdf, code }) {
   const err = new Error(`Postmark ${res.status}: ${data.Message || 'no details'}`);
   err.permanent = PERMANENT.includes(data.ErrorCode);
   throw err;
+}
+
+/** One id per attempt to send a card, so an attempt can be looked up afterwards. */
+const deliveryId = (row) => `${row.id}-${row.claimed_at}`;
+
+/** Did Postmark accept this attempt's email? */
+export async function wasAccepted(env, row) {
+  const query = new URLSearchParams({ count: '1', offset: '0', metadata_delivery: deliveryId(row) });
+  const res = await fetch(`${env.POSTMARK_API || 'https://api.postmarkapp.com'}/messages/outbound?${query}`, {
+    headers: { 'X-Postmark-Server-Token': env.POSTMARK_TOKEN, Accept: 'application/json' },
+  });
+  if (!res.ok) throw new Error(`Postmark ${res.status} looking up a message`);
+  return (await res.json()).TotalCount > 0;
 }
 
 const shell = (body) => `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#eceae4;">
@@ -54,11 +67,11 @@ export function sendRecipientEmail(env, row, card, pdf) {
 <tr><td align="center" style="padding:20px 40px 36px;${SANS}color:#434343;font-size:14px;line-height:1.7;">To book, call <a href="tel:+13036741901" style="color:#2c4a3e;">(303) 674-1901</a> or reply to this email with your code and dates.<br>
 ${esc(card.terms)} On other dates, it goes toward your stay.</td></tr>`);
   const text = `${card.greeting}, ${card.recipient}!\n\n${card.stay} at The Cabins at Country Road${card.extra ? `, ${card.extra}` : ''}\n${card.message ? `\n"${card.message}"\n` : ''}\nFrom ${card.sender}\n\nValue: ${card.value}\nCode: ${card.code}\n${card.terms} On other dates, it goes toward your stay.\n\nTo book, call (303) 674-1901 or reply to this email with your code and dates.\nSee the cabins: ${CABINS_URL}`;
-  return send(env, { to: row.recipient_email, cc: INBOX, subject: `${card.sender} sent you a stay at The Cabins at Country Road`, html, text, pdf, code: card.code });
+  return send(env, { to: row.recipient_email, cc: INBOX, subject: `${card.sender} sent you a stay at The Cabins at Country Road`, html, text, pdf, code: card.code, delivery: deliveryId(row) });
 }
 
 export function sendBuyerEmail(env, row, card, pdf) {
-  const when = row.send_on ? `We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : `We've emailed it to ${row.recipient_email}.`;
+  const when = row.send_on ? `We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : `We're emailing it to ${row.recipient_email}.`;
   const html = shell(`<tr><td style="padding:32px 36px;${SANS}color:#434343;font-size:15px;line-height:1.7;">
 <div style="${SERIF}color:#2c4a3e;font-size:26px;font-weight:600;padding-bottom:12px;">Your gift for ${esc(card.recipient)}</div>
 ${esc(when)} A copy is attached.<br><br>
