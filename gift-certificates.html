@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Give the gift of a mountain getaway with a gift certificate to The Cabins at Country Road.">
-  <title>Gift Certificates | The Cabins at Country Road</title>
+  <meta name="description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you. Never expires.">
+  <title>Gift Cards | The Cabins at Country Road</title>
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Gift Certificates | The Cabins at Country Road">
-  <meta property="og:description" content="Give the gift of a mountain getaway with a gift certificate to The Cabins at Country Road.">
+  <meta property="og:title" content="Gift Cards | The Cabins at Country Road">
+  <meta property="og:description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you. Never expires.">
   <meta property="og:image" content="https://thecabinsatcountryroad.com/images/property/HDR2.jpg">
   <meta property="og:url" content="https://thecabinsatcountryroad.com/gift-certificates.html">
   <meta property="og:site_name" content="The Cabins at Country Road">
@@ -20,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/gift-cards.css">
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -28,6 +29,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WZKPWGQLNG');
   </script>
+  <script src="js/tracking.js" data-pixel="manual"></script>
 </head>
 <body>
   <header class="header header-transparent">
@@ -51,58 +53,127 @@
   <section class="hero page-hero">
     <div class="hero-bg" style="background-image: url('images/property/IMG_2680.jpg');"></div>
     <div class="hero-content">
-      <h1>Gift Certificates</h1>
-      <p class="hero-tagline">Give the gift of a mountain escape</p>
+      <h1>Gift Cards</h1>
+      <p class="hero-tagline">Give a stay on Bear Creek</p>
     </div>
   </section>
 
-  <section>
+  <!-- Choices and prices come from data/gift-cards.json. Checkout runs through worker/. -->
+  <section class="gift-section">
     <div class="container">
-      <div class="section-header">
-        <h2>Share the Gift of Country Road</h2>
-        <p>Looking for the perfect gift for someone special? A gift certificate to The Cabins at Country Road offers a memorable mountain getaway experience.</p>
-      </div>
+      <noscript><p class="text-center">To buy a gift card, call <a href="tel:+13036741901">(303) 674-1901</a>.</p></noscript>
+      <div class="gift" id="gift">
+        <form class="gift-main" id="gift-form" novalidate>
+          <div class="gift-bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span id="gift-progress"></span></div>
 
-      <div class="location-grid">
-        <div class="location-content">
-          <h3>The Perfect Gift</h3>
-          <p>Whether it's for a birthday, anniversary, wedding, holiday, or just because - a cabin getaway creates lasting memories.</p>
-          <p>Our gift certificates can be used toward:</p>
-          <ul class="content-section" style="margin-top: 0;">
-            <li>Cabin stays of any length</li>
-            <li>Special enhancements (breakfast baskets, wine, romance packages)</li>
-            <li>Future bookings at any of our 8 unique cabins</li>
-          </ul>
-          <p>Gift certificates are available in any denomination and never expire.</p>
+          <fieldset class="gift-step" data-step="guests">
+            <legend tabindex="-1">How many people?</legend>
+            <div class="gift-options two">
+            <label class="gift-option"><input type="radio" name="guests" value="2"><span><b>2 people</b></span></label>
+            <label class="gift-option"><input type="radio" name="guests" value="4"><span><b>4 people</b></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="gift-step" data-step="stay" hidden>
+            <legend tabindex="-1">How long?</legend>
+            <div class="gift-options">
+            <label class="gift-option"><input type="radio" name="stay" value="one"><span><b>1 night</b><small>Sunday to Thursday</small></span><span class="amount" id="price-one"></span></label>
+            <label class="gift-option"><input type="radio" name="stay" value="two"><span><b>2 nights</b><small>Sunday to Thursday</small></span><span class="amount" id="price-two"></span></label>
+            <label class="gift-option"><input type="radio" name="stay" value="weekend"><span><b>Weekend</b><small>Friday and Saturday nights</small></span><span class="amount" id="price-weekend"></span></label>
+            <label class="gift-option"><input type="radio" name="stay" value="more"><span><b>More nights</b><small id="nights-label"></small></span><span class="amount" id="price-more"></span></label>
+            </div>
+            <div class="gift-stepper" id="gift-nights" hidden>
+              <button type="button" id="nights-less" aria-label="One night fewer">&minus;</button>
+              <output id="nights-count" aria-live="polite">3 nights</output>
+              <button type="button" id="nights-more" aria-label="One night more">+</button>
+            </div>
+            <input type="hidden" name="nights" value="3">
+            <p class="gift-note strong" id="one-night-note" hidden>From mid-May through October we have a two-night minimum. One-night stays are available on many dates the rest of the year, or they can put this toward a longer stay.</p>
+            <p class="gift-note" id="gift-covers"></p>
+          </fieldset>
+
+          <fieldset class="gift-step" data-step="extra" hidden>
+            <legend tabindex="-1">Add extra for breakfast, wine or a package?</legend>
+            <div class="gift-chips">
+            <label class="gift-chip"><input type="radio" name="extra" value="0" checked>No extra</label>
+            <label class="gift-chip"><input type="radio" name="extra" value="5000">$50</label>
+            <label class="gift-chip"><input type="radio" name="extra" value="10000">$100</label>
+            <label class="gift-chip"><input type="radio" name="extra" value="20000">$200</label>
+            <label class="gift-chip"><input type="radio" name="extra" value="other">Other</label>
+            </div>
+            <label class="gift-field" id="gift-other" style="margin-top:1.25rem;" hidden>Amount ($)<input type="text" name="otherExtra" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+            <p class="gift-note"><a href="enhancements.html" target="_blank">See enhancements and prices</a></p>
+          </fieldset>
+
+          <fieldset class="gift-step" data-step="who" hidden>
+            <legend tabindex="-1">Who is it for?</legend>
+            <div class="gift-pair">
+              <label class="gift-field">Their name<input type="text" name="recipientName" maxlength="50" autocomplete="off"></label>
+              <label class="gift-field">Your name<input type="text" name="senderName" maxlength="50" autocomplete="name"></label>
+            </div>
+            <div role="radiogroup" aria-labelledby="occasion-label">
+              <p class="gift-sub" id="occasion-label" style="margin-top:0;">Occasion</p>
+              <div class="gift-chips">
+            <label class="gift-chip"><input type="radio" name="occasion" value="birthday">Birthday</label>
+            <label class="gift-chip"><input type="radio" name="occasion" value="anniversary">Anniversary</label>
+            <label class="gift-chip"><input type="radio" name="occasion" value="wedding">Wedding</label>
+            <label class="gift-chip"><input type="radio" name="occasion" value="holiday">Holidays</label>
+            <label class="gift-chip"><input type="radio" name="occasion" value="thank-you">Thank you</label>
+            <label class="gift-chip"><input type="radio" name="occasion" value="just-because">Just because</label>
+              </div>
+            </div>
+            <label class="gift-field" style="margin-top:1.5rem;">Message (optional) <span class="count" id="message-left" aria-hidden="true">200</span><textarea name="message" maxlength="200" rows="3"></textarea></label>
+          </fieldset>
+
+          <fieldset class="gift-step" data-step="send" hidden>
+            <legend tabindex="-1">When should we send it?</legend>
+            <div class="gift-chips" style="margin-bottom:1.5rem;">
+            <label class="gift-chip"><input type="radio" name="when" value="now" checked>Right away</label>
+            <label class="gift-chip"><input type="radio" name="when" value="later">Pick a day</label>
+            </div>
+            <label class="gift-field" id="gift-day" hidden>Send on (8 AM Mountain Time)<input type="date" name="sendOn"></label>
+            <label class="gift-field">Their email<input type="email" name="recipientEmail" maxlength="254" autocomplete="off"></label>
+            <label class="gift-field">Your email<input type="email" name="buyerEmail" maxlength="254" autocomplete="email"></label>
+          </fieldset>
+
+          <fieldset class="gift-step" data-step="review" hidden>
+            <legend tabindex="-1">Ready to send</legend>
+            <dl class="gift-review" id="gift-review"></dl>
+            <p class="gift-note">Never expires. To book, they call or email us with the code.</p>
+          </fieldset>
+
+          <p class="gift-error" id="gift-error" role="alert" hidden></p>
+          <div class="gift-actions">
+            <button type="submit" class="btn btn-primary" id="gift-next">Continue</button>
+            <button type="button" class="gift-back" id="gift-back" hidden>Back</button>
+            <span class="gift-sum" id="gift-total" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="gift-done" id="gift-done" role="status" hidden>
+          <h2 id="done-title">Confirming your payment&hellip;</h2>
+          <p id="done-text"></p>
+          <div id="done-actions" hidden>
+            <a class="btn btn-primary" id="done-pdf" href="#">Download PDF</a>
+            <a class="btn btn-secondary" href="gift-certificates.html">Send another</a>
+          </div>
         </div>
-        <div class="location-image" style="background-image: url('images/property/IMG_5776.jpeg');"></div>
-      </div>
-    </div>
-  </section>
 
-  <section class="bg-cream">
-    <div class="container">
-      <div class="rates-card">
-        <h2>Purchase a Gift Certificate</h2>
-        <p style="font-size: 1.125rem; margin-bottom: 2rem;">Contact us to purchase a gift certificate in any amount.</p>
-
-        <div class="features-grid" style="margin-bottom: 2rem;">
-          <div class="feature-item">
-            <h4>One Night</h4>
-            <p>Starting at $325</p>
-          </div>
-          <div class="feature-item">
-            <h4>Weekend Getaway</h4>
-            <p>Starting at $650</p>
-          </div>
-          <div class="feature-item">
-            <h4>Custom Amount</h4>
-            <p>Any denomination</p>
+        <div class="gift-preview" id="gift-preview">
+          <div class="gift-card" role="img" aria-label="Preview of the gift card">
+            <div class="gift-card-photo"></div>
+            <div class="gift-card-body">
+              <img src="logo.png" alt="">
+              <div id="card-greeting">A gift for</div>
+              <div id="card-recipient">Someone special</div>
+              <div id="card-stay">A stay for two</div>
+              <div id="card-extra"></div>
+              <div class="gift-card-words"><div id="card-message"></div><div id="card-sender"></div></div>
+              <div class="gift-card-code"><span id="card-value"></span><span id="card-code"></span></div>
+              <div class="gift-card-foot">To book: (303) 674-1901 or info@thecabinsatcountryroad.com<br><span id="card-terms">Covers most dates November to mid-May. Never expires.</span></div>
+            </div>
           </div>
         </div>
-
-        <a href="mailto:info@thecabinsatcountryroad.com?subject=Gift Certificate Inquiry" class="btn btn-primary">Email Us to Purchase</a>
-        <p style="margin-top: 1rem; color: var(--color-text-light); font-size: 0.9375rem;">We'll send you a beautiful printable certificate or mail one directly to your recipient.</p>
       </div>
     </div>
   </section>
@@ -120,9 +191,10 @@
       </div>
       <nav class="footer-nav">
         <a href="cabins.html">Cabins</a>
+        <a href="rates.html">Rates</a>
         <a href="gallery.html">Gallery</a>
         <a href="enhancements.html">Enhancements</a>
-        <a href="gift-certificates.html">Gift Certificates</a>
+        <a href="gift-certificates.html">Gift Cards</a>
         <a href="weddings.html">Weddings</a>
         <a href="evergreen.html">Evergreen</a>
         <a href="faq.html">FAQ</a>
@@ -134,5 +206,6 @@
     </div>
   </footer>
   <script src="js/main.js"></script>
+  <script src="js/gift-cards.js"></script>
 </body>
 </html>

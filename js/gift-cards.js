@@ -1,0 +1,310 @@
+/** Gift card page: step-by-step form, live card preview, Stripe checkout via worker/. */
+(function () {
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+  var API = LOCAL ? 'http://localhost:8787' : 'https://cabins-checkout.pleo-tx.workers.dev';
+  var DRAFT = 'crc_gift_draft';
+  var root = document.getElementById('gift');
+  var form = document.getElementById('gift-form');
+  var steps = Array.prototype.slice.call(form.querySelectorAll('.gift-step'));
+  var errorBox = document.getElementById('gift-error');
+  var backBtn = document.getElementById('gift-back');
+  var nextBtn = document.getElementById('gift-next');
+  var progress = document.getElementById('gift-progress');
+  var config = null;
+  var current = 0;
+  var field = form.elements;
+  var WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen'];
+
+  function $(id) { return document.getElementById(id); }
+  function dollars(cents) {
+    return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0 });
+  }
+  function track(name, params) { if (window.CRC) window.CRC.ga(name, params); }
+
+  // ---- What's been chosen (the worker re-does this maths and has the final say) ----
+  function price(stay, nights) {
+    var rate = config.nightly[field.guests.value || '2'];
+    if (stay === 'one') return rate.weeknight;
+    if (stay === 'two') return rate.weeknight * 2;
+    if (stay === 'weekend') return rate.weekend * 2;
+    var weekend = 2 * Math.floor(nights / 7) + Math.min(2, nights % 7);
+    return weekend * rate.weekend + (nights - weekend) * rate.weeknight;
+  }
+  function nights() { return Number(field.nights.value); }
+  function extra() {
+    if (field.extra.value !== 'other') return Number(field.extra.value || 0);
+    return Math.round(Number(String(field.otherExtra.value).replace(/[$,\s]/g, '')) * 100);
+  }
+  function stayLabel() {
+    var people = field.guests.value === '4' ? 'four' : 'two';
+    var stay = field.stay.value;
+    if (stay === 'one') return 'One night for ' + people;
+    if (stay === 'two') return 'Two nights for ' + people;
+    if (stay === 'weekend') return 'A weekend for ' + people;
+    if (stay === 'more') return WORDS[nights()] + ' nights for ' + people;
+    return 'A stay for ' + people;
+  }
+  function total() {
+    if (!field.stay.value) return 0;
+    return price(field.stay.value, nights()) + (extra() > 0 ? extra() : 0);
+  }
+  function longDate(day) {
+    return new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  function isoDay(daysAhead) {
+    var d = new Date(Date.now() + daysAhead * 864e5);
+    return d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  }
+
+  // ---- Drawing ----
+  function fillCard(card) {
+    $('card-greeting').textContent = card.greeting;
+    $('card-recipient').textContent = card.recipient;
+    $('card-stay').textContent = card.stay;
+    $('card-extra').textContent = card.extra;
+    $('card-message').textContent = card.message;
+    $('card-sender').textContent = card.sender ? 'From ' + card.sender : '';
+    $('card-value').textContent = card.value;
+    $('card-code').textContent = card.code;
+    $('card-terms').textContent = card.terms;
+  }
+
+  function render() {
+    ['one', 'two', 'weekend', 'more'].forEach(function (stay) {
+      $('price-' + stay).textContent = dollars(price(stay, nights()));
+    });
+    $('gift-nights').hidden = field.stay.value !== 'more';
+    $('nights-count').textContent = nights() + ' nights';
+    $('nights-label').textContent = field.stay.value === 'more' ? nights() + ' nights' : '3 nights shown, up to ' + config.maxNights;
+    $('nights-less').disabled = nights() <= 3;
+    $('nights-more').disabled = nights() >= config.maxNights;
+    $('one-night-note').hidden = field.stay.value !== 'one';
+    $('gift-covers').textContent = config.covers[field.guests.value || '2'];
+    $('gift-other').hidden = field.extra.value !== 'other';
+    $('gift-day').hidden = field.when.value !== 'later';
+    $('message-left').textContent = config.maxMessage - field.message.value.length;
+
+    var sum = total();
+    var x = extra();
+    var occasion = config.occasions[field.occasion.value];
+    fillCard({
+      greeting: occasion ? occasion.greeting : 'A gift for',
+      recipient: field.recipientName.value.trim() || 'Someone special',
+      stay: stayLabel(),
+      extra: x > 0 ? 'plus ' + dollars(x) + ' for enhancements' : '',
+      message: field.message.value.trim(),
+      sender: field.senderName.value.trim(),
+      value: sum ? dollars(sum) : '',
+      code: sum ? 'CR-••••-••••' : '',
+      terms: config.terms
+    });
+    $('gift-total').textContent = sum && current < steps.length - 1 ? dollars(sum) : '';
+
+    if (current === steps.length - 1) {
+      var rows = [
+        [stayLabel(), dollars(price(field.stay.value, nights()))],
+        x > 0 ? ['Extra for enhancements', dollars(x)] : null,
+        ['To', field.recipientName.value.trim() + ', ' + field.recipientEmail.value.trim()],
+        ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
+      ].filter(Boolean);
+      var dl = $('gift-review');
+      dl.textContent = '';
+      rows.forEach(function (r) {
+        var div = document.createElement('div');
+        ['dt', 'dd'].forEach(function (tag, i) {
+          var el = document.createElement(tag);
+          el.textContent = r[i];
+          div.appendChild(el);
+        });
+        dl.appendChild(div);
+      });
+      nextBtn.textContent = 'Pay ' + dollars(sum);
+    } else {
+      nextBtn.textContent = 'Continue';
+    }
+  }
+
+  function show(index, focus) {
+    current = index;
+    steps.forEach(function (s, i) { s.hidden = i !== index; });
+    backBtn.hidden = index === 0;
+    progress.style.width = ((index + 1) / steps.length) * 100 + '%';
+    progress.parentNode.setAttribute('aria-valuenow', index + 1);
+    fail('');
+    render();
+    if (focus) {
+      steps[index].querySelector('legend').focus({ preventScroll: true });
+      var top = form.getBoundingClientRect().top;
+      if (top < 100 || top > window.innerHeight * 0.6) window.scrollBy({ top: top - 130, behavior: 'smooth' });
+      track('gift_step', { step: index + 1, step_name: steps[index].dataset.step });
+    }
+  }
+
+  function fail(message, input) {
+    errorBox.textContent = message;
+    errorBox.hidden = !message;
+    form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    if (input && input.focus) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
+    return !message;
+  }
+
+  function check(step) {
+    if (step === 'guests') return field.guests.value ? true : fail('Choose 2 or 4 people.');
+    if (step === 'stay') return field.stay.value ? true : fail('Choose a stay.');
+    if (step === 'extra') {
+      var x = extra();
+      if (field.extra.value === 'other' && !(x >= 100 && x <= config.maxExtra && x % 100 === 0)) {
+        return fail('Enter a whole dollar amount up to ' + dollars(config.maxExtra) + '.', field.otherExtra);
+      }
+      return true;
+    }
+    if (step === 'who') {
+      if (!field.recipientName.value.trim()) return fail('Add their name.', field.recipientName);
+      if (!field.senderName.value.trim()) return fail('Add your name.', field.senderName);
+      if (!field.occasion.value) return fail('Choose an occasion.');
+      return true;
+    }
+    if (step === 'send') {
+      if (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity()) return fail('Check their email address.', field.recipientEmail);
+      if (!field.buyerEmail.value.trim() || !field.buyerEmail.checkValidity()) return fail('Check your email address.', field.buyerEmail);
+      if (field.when.value === 'later' && (!field.sendOn.value || !field.sendOn.checkValidity())) return fail('Choose a day from tomorrow on.', field.sendOn);
+      return true;
+    }
+    return true;
+  }
+
+  // ---- Draft, so cancelling on Stripe's page doesn't lose anything ----
+  var SAVED = ['guests', 'stay', 'nights', 'extra', 'otherExtra', 'recipientName', 'senderName', 'occasion', 'message', 'recipientEmail', 'buyerEmail', 'when', 'sendOn'];
+  function saveDraft() {
+    var d = {};
+    SAVED.forEach(function (k) { d[k] = field[k].value; });
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { /* fine without it */ }
+  }
+  function loadDraft() {
+    try {
+      var d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+      if (!d) return false;
+      SAVED.forEach(function (k) { if (d[k]) field[k].value = d[k]; });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function pay() {
+    nextBtn.disabled = true;
+    nextBtn.textContent = 'Opening payment…';
+    saveDraft();
+    var click = window.CRC ? window.CRC.adClick() : {};
+    var sum = total();
+    track('begin_checkout', { currency: 'USD', value: sum / 100, items: [{ item_id: 'gift-card', item_name: stayLabel(), price: sum / 100, quantity: 1 }] });
+    fetch(API + '/gift/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        guests: Number(field.guests.value), stay: field.stay.value, nights: nights(), extra: extra(), total: sum,
+        recipientName: field.recipientName.value, recipientEmail: field.recipientEmail.value,
+        senderName: field.senderName.value, buyerEmail: field.buyerEmail.value,
+        occasion: field.occasion.value, message: field.message.value,
+        sendOn: field.when.value === 'later' ? field.sendOn.value : '',
+        oppref: click.oppref, obref: click.obref
+      })
+    }).then(function (res) { return res.json(); }).then(function (data) {
+      if (!data.url) throw new Error(data.error);
+      window.location.href = data.url;
+    }).catch(function (err) {
+      nextBtn.disabled = false;
+      render();
+      var message = err instanceof TypeError || err instanceof SyntaxError || !err.message
+        ? 'We couldn’t open the payment page. Please try again, or call us at (303) 674-1901.' : err.message;
+      fail(message);
+      track('gift_checkout_error', { reason: message.slice(0, 100) });
+    });
+  }
+
+  // ---- Back from Stripe ----
+  function showDone(sessionId, triesLeft) {
+    root.classList.add('is-done');
+    form.hidden = true;
+    $('gift-done').hidden = false;
+    fetch(API + '/gift/status?session_id=' + encodeURIComponent(sessionId)).then(function (res) {
+      return res.json();
+    }).then(function (data) {
+      if (!data.paid) {
+        if (data.paid === false && triesLeft > 0) { setTimeout(function () { showDone(sessionId, triesLeft - 1); }, 2000); return; }
+        throw new Error('unpaid');
+      }
+      try { sessionStorage.removeItem(DRAFT); } catch (e) { /* nothing to clear */ }
+      fillCard(data.card);
+      $('gift-preview').hidden = false;
+      $('done-title').textContent = data.sendOn ? 'Your gift is scheduled' : 'Your gift is on its way';
+      $('done-text').textContent = data.sendOn
+        ? 'We’ll email it to ' + data.card.recipient + ' on ' + longDate(data.sendOn) + '.'
+        : 'We’re emailing it to ' + data.card.recipient + ' now.';
+      $('done-pdf').href = API + '/gift/card.pdf?session_id=' + encodeURIComponent(sessionId);
+      $('done-actions').hidden = false;
+      report(data);
+    }).catch(function () {
+      $('done-title').textContent = 'Thank you';
+      $('done-text').textContent = 'We’re still confirming your payment. Your confirmation email will arrive within a few minutes. Questions? Call (303) 674-1901.';
+    });
+  }
+
+  function report(data) {
+    var key = 'crc_gift_reported_' + data.id;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* may double count on refresh */ }
+    track('purchase', {
+      transaction_id: data.id, currency: 'USD', value: data.total / 100,
+      items: [{ item_id: 'gift-card', item_name: data.card.stay, price: data.total / 100, quantity: 1 }]
+    });
+    if (!window.CRC) return;
+    window.CRC.loadPixel(); // the form and its email addresses are gone by now
+    window.CRC.pixel('order_created', {
+      type: 'contents', amount: data.total, currency: 'USD',
+      contents: [{ id: 'gift-card', name: data.card.stay, content_type: 'product', quantity: 1 }]
+    }, { event_id: data.id });
+  }
+
+  // ---- Start ----
+  form.addEventListener('input', function () { if (config) { fail(''); render(); } });
+  form.addEventListener('click', function (e) {
+    // Choosing guests or a fixed stay is the whole step, so move on. Mouse and
+    // touch only: arrow keys also fire click (with detail 0) as they move.
+    var input = e.target;
+    if (!config || input.type !== 'radio' || !e.detail) return;
+    if (input.name === 'guests' || input.value === 'two' || input.value === 'weekend') {
+      var from = current;
+      setTimeout(function () { if (current === from) show(current + 1, true); }, 220);
+    }
+  });
+  $('nights-less').addEventListener('click', function () { field.nights.value = Math.max(3, nights() - 1); render(); });
+  $('nights-more').addEventListener('click', function () { field.nights.value = Math.min(config.maxNights, nights() + 1); render(); });
+  backBtn.addEventListener('click', function () { show(current - 1, true); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!config || nextBtn.disabled || !check(steps[current].dataset.step)) return;
+    if (current === steps.length - 1) pay(); else show(current + 1, true);
+  });
+  // Coming back with the browser's Back button restores the page mid-payment
+  window.addEventListener('pageshow', function (e) { if (e.persisted && config) { nextBtn.disabled = false; render(); } });
+
+  var query = new URLSearchParams(window.location.search);
+  if (query.get('gift') === 'success' && query.get('session_id')) {
+    showDone(query.get('session_id'), 5);
+    return;
+  }
+  fetch('data/gift-cards.json').then(function (res) {
+    if (!res.ok) throw new Error('config');
+    return res.json();
+  }).then(function (data) {
+    config = data;
+    field.sendOn.min = isoDay(1);
+    field.sendOn.max = isoDay(config.maxDaysAhead);
+    var restored = loadDraft();
+    var cancelled = query.get('gift') === 'cancelled';
+    if (cancelled) window.history.replaceState(null, '', window.location.pathname);
+    root.classList.add('is-ready');
+    show(cancelled && restored ? steps.length - 1 : 0, false);
+    if (cancelled) fail('You haven’t been charged.');
+  }).catch(function () {
+    fail('Gift cards couldn’t load. Please refresh, or call us at (303) 674-1901.');
+  });
+})();

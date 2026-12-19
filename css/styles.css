@@ -1013,6 +1013,26 @@ section {
   margin-bottom: 0.25rem;
 }
 
+.rates-table-wrap { overflow-x: auto; max-width: 900px; margin: 0 auto; }
+.rates-table { width: 100%; border-collapse: collapse; background-color: var(--color-white); }
+.rates-table caption { font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-primary); margin-bottom: var(--spacing-sm); }
+.rates-table th, .rates-table td { padding: 0.75rem; border-bottom: 1px solid var(--color-border); text-align: center; white-space: nowrap; }
+.rates-table thead th { font-size: 0.875rem; font-weight: 600; }
+.rates-table tbody th { text-align: left; font-weight: 600; }
+.rates-note { margin: var(--spacing-sm) 0 var(--spacing-md); font-size: 0.875rem; color: var(--color-text-light); }
+
+.amenity-groups { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); }
+.amenity-groups h3 { margin-top: var(--spacing-md); }
+.amenity-groups p { margin: var(--spacing-sm) 0; }
+.amenity-section { padding-top: 0; }
+@media (max-width: 900px) { .amenity-groups { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .rates-table th, .rates-table td { padding: 0.6rem 0.125rem; font-size: 0.8125rem; white-space: normal; }
+  .rates-table thead th { font-size: 0.625rem; }
+  .rates-table tbody th { font-size: 0.75rem; }
+  .rates-table .sleeps { display: none; }
+}
+
 /* ============================================
    FAQ Accordion
    ============================================ */

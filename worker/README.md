@@ -45,6 +45,49 @@ browser only sends item ids and quantities, so prices can't be tampered with.
    orders don't go unnoticed. Each payment's metadata shows guest name, cabin,
    stay dates, delivery date, special request, and an order summary.
 
+## Gift cards
+
+`gift-certificates.html` sells gift cards through this worker. Each one is stored
+in a Cloudflare D1 database, paid through Stripe, then emailed as a PDF to the
+recipient with info@ copied, right away or at 8 AM Mountain Time on the chosen day.
+
+Set up once, **before** the new gift page goes live:
+
+1. The database already exists (its id is in `wrangler.toml`). After adding a file to
+   `migrations/`, apply it:
+
+   ```bash
+   cd worker
+   npx wrangler d1 migrations apply cabins-gift-cards --remote
+   ```
+
+2. In Postmark, verify `thecabinsatcountryroad.com` as a sender domain (add the
+   DKIM and Return-Path records it shows to DNS).
+3. Add the secrets, then deploy:
+
+   ```bash
+   npx wrangler secret put POSTMARK_TOKEN    # Postmark Server API token (same value as the SMTP username)
+   npx wrangler secret put ADMIN_PASSWORD    # long and random; opens /admin
+   npx wrangler secret put OPENAI_ADS_KEY    # optional: OpenAI Ads conversions API key
+   npx wrangler deploy
+   ```
+
+Until the database, Stripe key and Postmark token are all in place, the page tells
+buyers gift cards aren't available and charges nothing.
+
+**Staff list:** `<worker URL>/admin`, any username, password `ADMIN_PASSWORD`. Look up
+a code, fix an email address and resend, and record what has been spent. eviivo can't
+take these codes, so staff check the balance here and take it off the booking by hand.
+
+**Prices and limits** are in `data/gift-cards.json`. Change them, then deploy the site
+**and** the worker. If the two differ, buyers see "prices just changed" and aren't charged.
+
+**Card design:** `src/gift-pdf.js`. Rebuild its fonts and photo with
+`scripts/build-card-assets.py`, and keep `css/gift-cards.css` matching.
+
+A job runs every 5 minutes to send scheduled cards, retry failed emails and pick up
+payments where the buyer closed the tab. If a card can't be delivered, info@ gets an email.
+
 ## Updating the catalog
 
 Edit `data/enhancements.json` (names, prices, items) and:

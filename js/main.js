@@ -635,26 +635,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  // ============================================
-  // Analytics Event Tracking
-  // ============================================
-  document.addEventListener('click', function(e) {
-    if (typeof gtag !== 'function') return;
-    const link = e.target.closest('a');
-    if (!link) return;
-    const href = link.getAttribute('href') || '';
-    const label = (link.textContent || '').trim().slice(0, 100);
-    const location = link.closest('header') ? 'header'
-                   : link.closest('footer') ? 'footer'
-                   : 'body';
-
-    if (href.includes('book.thecabinsatcountryroad.com') || href.includes('via.eviivo.com')) {
-      gtag('event', 'book_now_click', { link_url: href, link_text: label, location: location });
-    } else if (href.startsWith('tel:')) {
-      gtag('event', 'phone_click', { number: href.replace('tel:', ''), location: location });
-    } else if (href.startsWith('mailto:')) {
-      gtag('event', 'email_click', { address: href.replace('mailto:', '').split('?')[0], location: location });
-    }
-  });
-
 });

@@ -30,14 +30,21 @@
   {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
+    "@id": "https://thecabinsatcountryroad.com/#lodging",
     "name": "The Cabins at Country Road",
-    "description": "Creekside mountain cabin retreats in Evergreen, Colorado. Eight unique cabins along Bear Creek with magnificent mountain views.",
-    "url": "https://thecabinsatcountryroad.com",
+    "description": "Eight creekside cabins along Bear Creek in Evergreen, Colorado, about 30 minutes from Denver, with a shared hot tub and sauna and breakfast delivered to your cabin.",
+    "url": "https://thecabinsatcountryroad.com/",
     "telephone": "+1-303-674-1901",
     "email": "info@thecabinsatcountryroad.com",
-    "image": "https://thecabinsatcountryroad.com/images/property/HDR2.jpg",
+    "image": [
+      "https://thecabinsatcountryroad.com/images/property/HDR2.jpg",
+      "https://thecabinsatcountryroad.com/images/cabins/owls-nest/IMG_0120.jpeg",
+      "https://thecabinsatcountryroad.com/images/cabins/columbine/IMG_0598.jpg"
+    ],
+    "logo": "https://thecabinsatcountryroad.com/logo.png",
     "address": {
       "@type": "PostalAddress",
+      "streetAddress": "26490 Highway 74",
       "addressLocality": "Evergreen",
       "addressRegion": "CO",
       "postalCode": "80439",
@@ -45,23 +52,121 @@
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 39.6333,
-      "longitude": -105.3172
+      "latitude": 39.654586,
+      "longitude": -105.305083
     },
-    "priceRange": "$325 - $475 per night",
+    "priceRange": "$245 - $700 per night",
     "checkinTime": "15:00",
     "checkoutTime": "11:00",
     "numberOfRooms": 8,
-    "starRating": {
-      "@type": "Rating",
-      "ratingValue": "5"
-    },
+    "petsAllowed": false,
+    "smokingAllowed": false,
     "amenityFeature": [
-      {"@type": "LocationFeatureSpecification", "name": "Creekside Setting"},
-      {"@type": "LocationFeatureSpecification", "name": "Gas Fireplace"},
-      {"@type": "LocationFeatureSpecification", "name": "Full Kitchen"},
-      {"@type": "LocationFeatureSpecification", "name": "Smart TV & WiFi"},
-      {"@type": "LocationFeatureSpecification", "name": "Private Deck"}
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Breakfast available",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Hot tub",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Sauna",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Fireplace",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Free WiFi",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Air conditioning",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Free parking",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Smart TV",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Coffee maker",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Private deck or patio",
+        "value": true
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        "name": "Creekside setting",
+        "value": true
+      }
+    ],
+    "containsPlace": [
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-owls-nest.html#cabin",
+        "name": "The Owl's Nest",
+        "url": "https://thecabinsatcountryroad.com/cabin-owls-nest.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-huckleberry-house.html#cabin",
+        "name": "The Huckleberry House",
+        "url": "https://thecabinsatcountryroad.com/cabin-huckleberry-house.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-orchard-house.html#cabin",
+        "name": "The Orchard House",
+        "url": "https://thecabinsatcountryroad.com/cabin-orchard-house.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-dreamcatcher.html#cabin",
+        "name": "The Dreamcatcher",
+        "url": "https://thecabinsatcountryroad.com/cabin-dreamcatcher.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-fish-camp.html#cabin",
+        "name": "The Fish Camp",
+        "url": "https://thecabinsatcountryroad.com/cabin-fish-camp.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-columbine-cottage.html#cabin",
+        "name": "The Columbine Cottage",
+        "url": "https://thecabinsatcountryroad.com/cabin-columbine-cottage.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-bootlegger-barn.html#cabin",
+        "name": "The Bootlegger Barn",
+        "url": "https://thecabinsatcountryroad.com/cabin-bootlegger-barn.html"
+      },
+      {
+        "@type": "HotelRoom",
+        "@id": "https://thecabinsatcountryroad.com/cabin-chicken-coop.html#cabin",
+        "name": "The Chicken Coop",
+        "url": "https://thecabinsatcountryroad.com/cabin-chicken-coop.html"
+      }
     ],
     "sameAs": [
       "https://www.instagram.com/thecabinsatcountryroad/",
@@ -78,6 +183,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WZKPWGQLNG');
   </script>
+  <script src="js/tracking.js"></script>
 </head>
 <body>
   <!-- Header -->
@@ -237,7 +343,7 @@
     <div class="container">
       <div class="section-header">
         <h2>Our Cabins</h2>
-        <p>Each cabin offers a unique experience with fully equipped kitchens, cozy fireplaces, and all the comforts of home.</p>
+        <p>Each cabin has its own character, a cozy fireplace, and all the comforts of home.</p>
       </div>
 
       <div class="cabin-grid cabin-grid-home">
@@ -309,6 +415,41 @@
     </div>
   </section>
 
+  <!-- Amenities: keep in step with the eviivo listing and faq.html -->
+  <section class="amenity-section">
+    <div class="container">
+      <div class="amenity-groups">
+        <div>
+          <h2>In Every Cabin</h2>
+          <div class="cabin-amenities">
+            <div class="amenity-item"><span>&#10003;</span> Fireplace</div>
+            <div class="amenity-item"><span>&#10003;</span> Free WiFi</div>
+            <div class="amenity-item"><span>&#10003;</span> Air Conditioning in Bedrooms</div>
+            <div class="amenity-item"><span>&#10003;</span> Smart TV</div>
+            <div class="amenity-item"><span>&#10003;</span> Keurig Coffee Maker</div>
+            <div class="amenity-item"><span>&#10003;</span> Refrigerator &amp; Microwave</div>
+            <div class="amenity-item"><span>&#10003;</span> Linens &amp; Towels</div>
+            <div class="amenity-item"><span>&#10003;</span> Hairdryer</div>
+            <div class="amenity-item"><span>&#10003;</span> Private Deck or Patio</div>
+          </div>
+          <p>Seven of our eight cabins have a full kitchen with a stove and oven. The Bootlegger Barn has a kitchenette.</p>
+        </div>
+        <div>
+          <h2>On the Property</h2>
+          <div class="cabin-amenities">
+            <div class="amenity-item"><span>&#10003;</span> Hot Tub, 6 AM&ndash;10 PM</div>
+            <div class="amenity-item"><span>&#10003;</span> Sauna, 6 AM&ndash;10 PM</div>
+            <div class="amenity-item"><span>&#10003;</span> Creekside Paths</div>
+            <div class="amenity-item"><span>&#10003;</span> Free Parking</div>
+          </div>
+          <h3>Breakfast, Delivered to Your Cabin</h3>
+          <p>Breakfast baskets for two start at $30. Order at least 24 hours ahead.</p>
+          <a href="enhancements.html" class="btn btn-secondary">See Breakfast</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CTA Section -->
   <section class="bg-cream">
     <div class="container">
@@ -365,9 +506,10 @@
       </div>
       <nav class="footer-nav">
         <a href="cabins.html">Cabins</a>
+        <a href="rates.html">Rates</a>
         <a href="gallery.html">Gallery</a>
         <a href="enhancements.html">Enhancements</a>
-        <a href="gift-certificates.html">Gift Certificates</a>
+        <a href="gift-certificates.html">Gift Cards</a>
         <a href="weddings.html">Weddings</a>
         <a href="evergreen.html">Evergreen</a>
         <a href="faq.html">FAQ</a>

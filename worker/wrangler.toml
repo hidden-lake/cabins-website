@@ -1,6 +1,20 @@
 name = "cabins-checkout"
 main = "src/index.js"
 compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Sends scheduled gift cards and picks up payments whose buyer closed the tab
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Gift card records (see README.md)
+[[d1_databases]]
+binding = "DB"
+database_name = "cabins-gift-cards"
+database_id = "66e09d9e-1c2b-4ef1-a9ef-c3fa0462fc59"
 
 # Secrets (set with `npx wrangler secret put <NAME>`, never committed):
 #   STRIPE_SECRET_KEY - restricted key, see README.md
+#   POSTMARK_TOKEN    - Postmark "Server API token" (same value as the SMTP username)
+#   ADMIN_PASSWORD    - password for the staff gift card list at /admin
+#   OPENAI_ADS_KEY    - optional, OpenAI Ads conversions API key
