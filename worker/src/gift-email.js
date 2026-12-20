@@ -71,17 +71,19 @@ export function sendRecipientEmail(env, row, card, pdf) {
 }
 
 export function sendBuyerEmail(env, row, card, pdf) {
-  const when = row.send_on ? `We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : `We're emailing it to ${row.recipient_email}.`;
+  const selfSend = !row.recipient_email;
+  const alsoTo = selfSend ? '' : row.send_on ? ` We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : ` We're emailing it to ${row.recipient_email} too.`;
+  const note = `Your gift card is attached.${alsoTo}`;
   const html = shell(`<tr><td style="padding:32px 36px;${SANS}color:#434343;font-size:15px;line-height:1.7;">
 <div style="${SERIF}color:#2c4a3e;font-size:26px;font-weight:600;padding-bottom:12px;">Your gift for ${esc(card.recipient)}</div>
-${esc(when)} A copy is attached.<br><br>
+${esc(note)}<br><br>
 ${esc(card.stay)}${card.extra ? `, ${esc(card.extra)}` : ''}<br><strong>${esc(card.value)}</strong> &nbsp;&middot;&nbsp; <strong>${esc(card.code)}</strong><br><br>
 Something to change? Reply to this email or call <a href="tel:+13036741901" style="color:#2c4a3e;">(303) 674-1901</a>.</td></tr>`);
-  const text = `Your gift for ${card.recipient}\n\n${when} A copy is attached.\n\n${card.stay}${card.extra ? `, ${card.extra}` : ''}\n${card.value} - ${card.code}\n\nSomething to change? Reply to this email or call (303) 674-1901.`;
-  return send(env, { to: row.buyer_email, subject: `Your gift card for ${card.recipient}`, html, text, pdf, code: card.code });
+  const text = `Your gift for ${card.recipient}\n\n${note}\n\n${card.stay}${card.extra ? `, ${card.extra}` : ''}\n${card.value} - ${card.code}\n\nSomething to change? Reply to this email or call (303) 674-1901.`;
+  return send(env, { to: row.buyer_email, cc: selfSend ? INBOX : undefined, subject: `Your gift card for ${card.recipient}`, html, text, pdf, code: card.code });
 }
 
 export function sendFailureAlert(env, row, reason) {
-  const text = `Gift card ${row.code} for ${row.recipient_name} could not be emailed to ${row.recipient_email}.\n\n${reason}\n\nIt was bought by ${row.sender_name} (${row.buyer_email}). Correct the address and send it again from the staff gift card page.`;
+  const text = `Gift card ${row.code} for ${row.recipient_name} could not be emailed to ${row.recipient_email || 'its buyer'}.\n\n${reason}\n\nIt was bought by ${row.sender_name} (${row.buyer_email}). Correct the address and send it again from the staff gift card page.`;
   return send(env, { to: INBOX, subject: `Gift card ${row.code} was not delivered`, text, html: `<pre style="${SANS}white-space:pre-wrap;">${esc(text)}</pre>` });
 }

@@ -99,7 +99,8 @@ export function readOrder(body, now = Date.now()) {
   if (!Object.hasOwn(config.occasions, body.occasion)) throw new UserError('Please choose an occasion.');
 
   let sendAt = 0;
-  const sendOn = body.sendOn || '';
+  const selfSend = body.selfSend === true; // the buyer didn't want the recipient emailed
+  const sendOn = selfSend ? '' : body.sendOn || '';
   if (sendOn) {
     const valid = typeof sendOn === 'string' && DATE_RE.test(sendOn) && !Number.isNaN(Date.parse(sendOn))
       && new Date(sendOn).toISOString().startsWith(sendOn);
@@ -122,7 +123,7 @@ export function readOrder(body, now = Date.now()) {
     send_on: sendOn,
     send_at: sendAt,
     recipient_name: name(body.recipientName, 'Please add their name.'),
-    recipient_email: email(body.recipientEmail, 'Please add their email.'),
+    recipient_email: selfSend ? '' : email(body.recipientEmail, 'Please add their email.'),
     sender_name: name(body.senderName, 'Please add your name.'),
     buyer_email: email(body.buyerEmail, 'Please add your email.'),
     occasion: body.occasion,
@@ -226,7 +227,8 @@ async function confirmPayment(env, row) {
     return row;
   }
   const won = await env.DB.prepare(
-    "UPDATE gift_cards SET status = 'scheduled', paid_at = ?, stripe_payment_id = ? WHERE id = ? AND status = 'pending'"
+    // 'buyer': only the buyer gets it, so it never enters the delivery queue
+    "UPDATE gift_cards SET status = CASE recipient_email WHEN '' THEN 'buyer' ELSE 'scheduled' END, paid_at = ?, stripe_payment_id = ? WHERE id = ? AND status = 'pending'"
   ).bind(Date.now(), session.payment_intent || '', row.id).run();
   const paid = await byId(env, row.id);
   if (won.meta.changes === 1) await reportConversion(env, paid);
@@ -306,6 +308,10 @@ async function tellBuyer(env, { id }, now = Date.now()) {
   } catch (err) {
     console.error('Buyer email failed', id, err.message);
     if (!err.permanent) return; // a rejected address won't start working; anything else might
+    // With no email to the recipient, this was the only one: staff need to know
+    await env.DB.prepare("UPDATE gift_cards SET status = 'failed', last_error = ?, alert_pending = 1 WHERE id = ? AND status = 'buyer'")
+      .bind(String(err.message).slice(0, 300), id).run();
+    await alertStaff(env);
   }
   await env.DB.prepare('UPDATE gift_cards SET buyer_emailed = 1 WHERE id = ?').bind(id).run();
 }
@@ -375,7 +381,7 @@ export async function handleGift(request, env, ctx, url, reply) {
         });
       }
       ctx.waitUntil(Promise.all([deliver(env, row), tellBuyer(env, row)]));
-      return reply(200, { paid: true, id: row.id, sendOn: row.send_on, total: priceAt(row.total_cents, row.created_at), guests: row.guests, card: cardFor(row) });
+      return reply(200, { paid: true, id: row.id, sendOn: row.send_on, selfSend: !row.recipient_email, total: priceAt(row.total_cents, row.created_at), guests: row.guests, card: cardFor(row) });
     } catch (err) {
       console.error('Gift status failed', err.message);
       return reply(502, { error: 'Could not look up that gift card right now.' });
@@ -408,7 +414,7 @@ export async function runGiftCron(env, now = Date.now()) {
 export async function resend(env, id, address) {
   const to = email(address, 'Add an email address.');
   const done = await env.DB.prepare(
-    "UPDATE gift_cards SET status = 'scheduled', send_at = 0, attempts = 0, last_error = '', alert_pending = 0, recipient_email = ? WHERE id = ? AND status IN ('scheduled', 'sent', 'failed')"
+    "UPDATE gift_cards SET status = 'scheduled', send_at = 0, attempts = 0, last_error = '', alert_pending = 0, recipient_email = ? WHERE id = ? AND status IN ('scheduled', 'sent', 'failed', 'buyer')"
   ).bind(to, id).run();
   if (done.meta.changes !== 1) throw new UserError('That card is being sent right now. Try again in a few minutes.');
   await deliver(env, await byId(env, id));
