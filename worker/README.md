@@ -50,6 +50,7 @@ browser only sends item ids and quantities, so prices can't be tampered with.
 `gift-certificates.html` sells gift cards through this worker. Each one is stored
 in a Cloudflare D1 database, paid through Stripe, then emailed as a PDF to the
 recipient with info@ copied, right away or at 8 AM Mountain Time on the chosen day.
+Buyers can also choose to send it themselves: then only they get it, with info@ copied.
 
 Set up once, **before** the new gift page goes live:
 

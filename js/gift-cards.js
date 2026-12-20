@@ -35,6 +35,7 @@
     if (field.extra.value !== 'other') return Number(field.extra.value || 0);
     return Math.round(Number(String(field.otherExtra.value).replace(/[$,\s]/g, '')) * 100);
   }
+  function selfSend() { return field.when.value === 'self'; }
   function stayLabel() {
     var people = field.guests.value === '4' ? 'four' : 'two';
     var stay = field.stay.value;
@@ -87,6 +88,7 @@
     $('nights-more').disabled = nights() >= config.maxNights;
     $('gift-other').hidden = field.extra.value !== 'other';
     $('gift-day').hidden = field.when.value !== 'later';
+    $('gift-their-email').hidden = selfSend();
     $('message-left').textContent = config.maxMessage - field.message.value.length;
 
     var sum = total();
@@ -123,8 +125,8 @@
         x > 0 ? ['Enhancements', dollars(x)] : null,
         due < sum ? [config.sale.percent + '% off', '−' + dollars(sum - due)] : null,
         x > 0 || due < sum ? ['Total', dollars(due)] : null,
-        ['To', field.recipientName.value.trim() + ', ' + field.recipientEmail.value.trim()],
-        ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
+        ['To', field.recipientName.value.trim() + (selfSend() ? '' : ', ' + field.recipientEmail.value.trim())],
+        selfSend() ? ['Sends to you', field.buyerEmail.value.trim()] : ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
       ].filter(Boolean);
       var dl = $('gift-review');
       dl.textContent = '';
@@ -193,10 +195,10 @@
     if (step === 'card') {
       if (!field.recipientName.value.trim()) return fail('Add their name.', field.recipientName);
       if (!field.senderName.value.trim()) return fail('Add your name.', field.senderName);
-      if (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity()) return fail('Check their email address.', field.recipientEmail);
-      if (!field.buyerEmail.value.trim() || !field.buyerEmail.checkValidity()) return fail('Check your email address.', field.buyerEmail);
       if (!field.occasion.value) return fail('Choose an occasion.', form.querySelector('[name=occasion]'));
       if (field.when.value === 'later' && (!field.sendOn.value || !field.sendOn.checkValidity())) return fail('Choose a day from tomorrow on.', field.sendOn);
+      if (!selfSend() && (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity())) return fail('Check their email address.', field.recipientEmail);
+      if (!field.buyerEmail.value.trim() || !field.buyerEmail.checkValidity()) return fail('Check your email address.', field.buyerEmail);
       return true;
     }
     return true;
@@ -230,7 +232,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         guests: Number(field.guests.value), stay: field.stay.value, nights: nights(), extra: extra(), total: sum, charge: charge(sum),
-        recipientName: field.recipientName.value, recipientEmail: field.recipientEmail.value,
+        recipientName: field.recipientName.value, recipientEmail: selfSend() ? '' : field.recipientEmail.value, selfSend: selfSend(),
         senderName: field.senderName.value, buyerEmail: field.buyerEmail.value,
         occasion: field.occasion.value, message: field.message.value,
         sendOn: field.when.value === 'later' ? field.sendOn.value : '',
@@ -264,8 +266,8 @@
       try { sessionStorage.removeItem(DRAFT); } catch (e) { /* nothing to clear */ }
       fillCard(data.card);
       $('gift-preview').hidden = false;
-      $('done-title').textContent = data.sendOn ? 'Your gift is scheduled' : 'Your gift is on its way';
-      $('done-text').textContent = data.sendOn
+      $('done-title').textContent = data.selfSend ? 'Your gift card is ready' : data.sendOn ? 'Your gift is scheduled' : 'Your gift is on its way';
+      $('done-text').textContent = data.selfSend ? 'We’re emailing it to you too.' : data.sendOn
         ? 'We’ll email it to ' + data.card.recipient + ' on ' + longDate(data.sendOn) + '.'
         : 'We’re emailing it to ' + data.card.recipient + ' now.';
       $('done-pdf').href = API + '/gift/card.pdf?session_id=' + encodeURIComponent(sessionId);
