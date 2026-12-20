@@ -294,7 +294,13 @@
   }
 
   // ---- Start ----
-  form.addEventListener('input', function () { if (config) { fail(''); render(); } });
+  form.addEventListener('input', function (e) {
+    if (!config) return;
+    render();
+    // An error stays until its own field changes, or that field is no longer asked for
+    var bad = form.querySelector('[aria-invalid]');
+    if (!bad || bad.name === e.target.name || !bad.offsetParent) fail('');
+  });
   $('nights-less').addEventListener('click', function () { field.nights.value = Math.max(3, nights() - 1); render(); });
   $('nights-more').addEventListener('click', function () { field.nights.value = Math.min(config.maxNights, nights() + 1); render(); });
   backBtn.addEventListener('click', function () { show(current - 1, true); });
