@@ -1,10 +1,14 @@
 /* Gift card page */
 .gift { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4rem; align-items: start; max-width: 1120px; margin: 0 auto; }
 .gift [hidden] { display: none !important; }
+:root { --gift-sale: #9e2a2f; }
 .gift-section { padding-top: 4rem; }
 .gift-main { min-width: 0; }
 
-.gift-sale { margin-bottom: 1.25rem; color: var(--color-primary); font-weight: 600; }
+.gift-sale { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 1.5rem; padding: 0.9rem 1.25rem; border-radius: 6px; background: var(--gift-sale); color: #fff; outline: 1px dashed rgba(255, 255, 255, 0.6); outline-offset: -6px; }
+.gift-sale[hidden] { display: none; }
+.gift-sale b { font: 600 1.375rem/1.3 var(--font-heading); font-variant-numeric: lining-nums; }
+.gift-sale span { font-size: 0.875rem; font-weight: 600; }
 .gift-bar { height: 3px; background: var(--color-border); border-radius: 2px; overflow: hidden; margin-bottom: 2rem; }
 .gift-bar span { display: block; height: 100%; width: 0; background: var(--color-primary); transition: width 0.35s ease; }
 
@@ -25,7 +29,7 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 .gift-option:has(:focus-visible), .gift-chip:has(:focus-visible) { outline: 3px solid #8fb3a3; outline-offset: 2px; }
 .gift-option b { font-weight: 600; }
 .gift-option small { display: block; color: var(--color-text-light); font-size: 0.8125rem; }
-.gift-option .amount { font-size: 0.875rem; color: var(--color-text-light); white-space: nowrap; }
+.gift-option .amount { font-size: 0.75rem; color: var(--color-text-light); white-space: nowrap; }
 .gift-options.two .gift-option { flex-direction: column; justify-content: center; gap: 0.4rem; text-align: center; }
 .gift-option svg { fill: var(--color-primary); }
 
@@ -59,14 +63,16 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 .gift-actions .btn { min-height: 48px; }
 .gift-actions .btn:disabled { opacity: 0.6; cursor: wait; }
 .gift-back { background: none; border: 0; color: var(--color-primary); font: 600 0.9375rem var(--font-body); padding: 0.75rem 0.5rem; cursor: pointer; }
-.gift-sum del { margin-right: 0.5rem; font-size: 1rem; color: var(--color-text-light); }
-.gift-sum { margin-left: auto; font-variant-numeric: lining-nums; font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-primary); }
+.gift-sum { margin-left: auto; font-size: 0.9375rem; color: var(--color-text-light); }
+.gift-sum del { margin-right: 0.4rem; font-weight: 400; color: var(--color-text-light); }
+.gift-sum.on-sale { font-weight: 600; color: var(--gift-sale); }
+.gift-review .on-sale dt, .gift-review .on-sale dd { font-weight: 600; color: var(--gift-sale); }
 
 /* The card: same layout as the PDF in worker/src/gift-pdf.js */
 .gift-preview { position: sticky; top: 130px; }
 .gift-card { container-type: inline-size; display: grid; grid-template-columns: 44.1% 1fr; aspect-ratio: 612 / 396; background: #faf7f0; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); color: #434343; }
 .gift-card-photo { background: url('../images/gift/card-photo.jpg') center / cover; }
-.gift-card-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 2.3cqw; padding: 2.2cqw 3.4cqw 1.8cqw; border: 1px solid var(--color-primary); min-width: 0; line-height: 1.25; }
+.gift-card-body { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4.5cqw 5.7cqw 4.1cqw; background: url('../images/gift/card-panel.jpg') center / 100% 100%; min-width: 0; line-height: 1.25; }
 .gift-card-body img { height: 8cqw; width: auto; filter: brightness(0) saturate(100%) invert(24%) sepia(16%) saturate(1066%) hue-rotate(103deg) brightness(93%); }
 .gift-card-body > div { max-width: 100%; overflow-wrap: anywhere; }
 #card-greeting { font: italic 500 2.3cqw/1.3 var(--font-heading); margin-top: 1.6cqw; }

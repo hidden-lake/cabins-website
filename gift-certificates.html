@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you. Never expires.">
+  <meta name="description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you.">
   <title>Gift Cards | The Cabins at Country Road</title>
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Gift Cards | The Cabins at Country Road">
-  <meta property="og:description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you. Never expires.">
+  <meta property="og:description" content="Give a one-night, two-night or weekend stay in a creekside cabin in Evergreen, Colorado. Choose a day and we email the gift card for you.">
   <meta property="og:image" content="https://thecabinsatcountryroad.com/images/property/HDR2.jpg">
   <meta property="og:url" content="https://thecabinsatcountryroad.com/gift-certificates.html">
   <meta property="og:site_name" content="The Cabins at Country Road">
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/gift-cards.css?v=3">
+  <link rel="stylesheet" href="css/gift-cards.css?v=4">
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -51,7 +51,7 @@
   </header>
 
   <section class="hero page-hero">
-    <div class="hero-bg" style="background-image: url('images/property/IMG_2680.jpg');"></div>
+    <div class="hero-bg" style="background-image: url('images/gift/hero-winter.jpg');"></div>
     <div class="hero-content">
       <h1>Gift Cards</h1>
       <p class="hero-tagline">Give a stay on Bear Creek</p>
@@ -64,7 +64,7 @@
       <noscript><p class="text-center">To buy a gift card, call <a href="tel:+13036741901">(303) 674-1901</a>.</p></noscript>
       <div class="gift" id="gift">
         <form class="gift-main" id="gift-form" novalidate>
-          <p class="gift-sale" id="gift-sale" hidden></p>
+          <p class="gift-sale" id="gift-sale" hidden><b id="sale-off"></b><span id="sale-end"></span></p>
           <div class="gift-bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span id="gift-progress"></span></div>
 
           <fieldset class="gift-step" data-step="stay">
@@ -91,12 +91,10 @@
               <button type="button" id="nights-more" aria-label="One night more">+</button>
             </div>
             <input type="hidden" name="nights" value="3">
-            <p class="gift-note strong" id="one-night-note" hidden>From mid-May through October we have a two-night minimum. One-night stays are available on many dates the rest of the year, or they can put this toward a longer stay.</p>
-            <p class="gift-note" id="gift-covers"></p>
             <div role="radiogroup" aria-labelledby="extra-label">
-              <p class="gift-sub" id="extra-label">Extra for breakfast, wine or a package (<a href="enhancements.html" target="_blank">see prices</a>)</p>
+              <p class="gift-sub" id="extra-label">Enhancements <a href="enhancements.html" target="_blank">See all</a></p>
               <div class="gift-chips">
-              <label class="gift-chip"><input type="radio" name="extra" value="0" checked>No extra</label>
+              <label class="gift-chip"><input type="radio" name="extra" value="0" checked>None</label>
               <label class="gift-chip"><input type="radio" name="extra" value="5000">$50</label>
               <label class="gift-chip"><input type="radio" name="extra" value="10000">$100</label>
               <label class="gift-chip"><input type="radio" name="extra" value="20000">$200</label>
@@ -119,10 +117,10 @@
             <div role="radiogroup" aria-labelledby="occasion-label">
               <p class="gift-sub" id="occasion-label">Occasion</p>
               <div class="gift-chips">
+              <label class="gift-chip"><input type="radio" name="occasion" value="holiday" checked>Holidays</label>
               <label class="gift-chip"><input type="radio" name="occasion" value="birthday">Birthday</label>
               <label class="gift-chip"><input type="radio" name="occasion" value="anniversary">Anniversary</label>
               <label class="gift-chip"><input type="radio" name="occasion" value="wedding">Wedding</label>
-              <label class="gift-chip"><input type="radio" name="occasion" value="holiday">Holidays</label>
               <label class="gift-chip"><input type="radio" name="occasion" value="thank-you">Thank you</label>
               <label class="gift-chip"><input type="radio" name="occasion" value="just-because">Just because</label>
               </div>
@@ -141,7 +139,6 @@
           <fieldset class="gift-step" data-step="review" hidden>
             <legend tabindex="-1">Ready to send</legend>
             <dl class="gift-review" id="gift-review"></dl>
-            <p class="gift-note">Never expires. To book, they call or email us with the code.</p>
           </fieldset>
 
           <p class="gift-error" id="gift-error" role="alert" hidden></p>
@@ -173,7 +170,7 @@
               <div class="gift-card-words"><div id="card-message"></div><div id="card-sender"></div></div>
               <div class="gift-card-code"><span id="card-value"></span><span id="card-code"></span></div>
               <div class="gift-card-site">thecabinsatcountryroad.com</div>
-              <div class="gift-card-foot">To book: (303) 674-1901 or info@thecabinsatcountryroad.com<br><span id="card-terms">Covers most dates November to mid-May. Never expires.</span></div>
+              <div class="gift-card-foot">To book: (303) 674-1901 or info@thecabinsatcountryroad.com</div>
             </div>
           </div>
         </div>
@@ -209,6 +206,6 @@
     </div>
   </footer>
   <script src="js/main.js"></script>
-  <script src="js/gift-cards.js?v=3"></script>
+  <script src="js/gift-cards.js?v=4"></script>
 </body>
 </html>
