@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/gift-cards.css">
+  <link rel="stylesheet" href="css/gift-cards.css?v=2">
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZKPWGQLNG"></script>
   <script>
@@ -64,23 +64,25 @@
       <noscript><p class="text-center">To buy a gift card, call <a href="tel:+13036741901">(303) 674-1901</a>.</p></noscript>
       <div class="gift" id="gift">
         <form class="gift-main" id="gift-form" novalidate>
-          <div class="gift-bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span id="gift-progress"></span></div>
+          <div class="gift-bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span id="gift-progress"></span></div>
 
-          <fieldset class="gift-step" data-step="guests">
-            <legend tabindex="-1">How many people?</legend>
-            <div class="gift-options two">
-            <label class="gift-option"><input type="radio" name="guests" value="2"><span><b>2 people</b></span></label>
-            <label class="gift-option"><input type="radio" name="guests" value="4"><span><b>4 people</b></span></label>
+          <fieldset class="gift-step" data-step="stay">
+            <legend tabindex="-1">Choose the stay</legend>
+            <div role="radiogroup" aria-labelledby="guests-label">
+              <p class="gift-sub" id="guests-label">People</p>
+              <div class="gift-options two">
+              <label class="gift-option"><input type="radio" name="guests" value="2" checked><svg viewBox="0 0 35 20" width="35" height="20" aria-hidden="true"><circle cx="8" cy="5" r="4.2"/><path d="M1 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/><circle cx="27" cy="5" r="4.2"/><path d="M20 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/></svg><span><b>2 people</b></span></label>
+              <label class="gift-option"><input type="radio" name="guests" value="4"><svg viewBox="0 0 73 20" width="73" height="20" aria-hidden="true"><circle cx="8" cy="5" r="4.2"/><path d="M1 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/><circle cx="27" cy="5" r="4.2"/><path d="M20 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/><circle cx="46" cy="5" r="4.2"/><path d="M39 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/><circle cx="65" cy="5" r="4.2"/><path d="M58 20c0-5 3-8.5 7-8.5s7 3.5 7 8.5z"/></svg><span><b>4 people</b></span></label>
+              </div>
             </div>
-          </fieldset>
-
-          <fieldset class="gift-step" data-step="stay" hidden>
-            <legend tabindex="-1">How long?</legend>
-            <div class="gift-options">
-            <label class="gift-option"><input type="radio" name="stay" value="one"><span><b>1 night</b><small>Sunday to Thursday</small></span><span class="amount" id="price-one"></span></label>
-            <label class="gift-option"><input type="radio" name="stay" value="two"><span><b>2 nights</b><small>Sunday to Thursday</small></span><span class="amount" id="price-two"></span></label>
-            <label class="gift-option"><input type="radio" name="stay" value="weekend"><span><b>Weekend</b><small>Friday and Saturday nights</small></span><span class="amount" id="price-weekend"></span></label>
-            <label class="gift-option"><input type="radio" name="stay" value="more"><span><b>More nights</b><small id="nights-label"></small></span><span class="amount" id="price-more"></span></label>
+            <div role="radiogroup" aria-labelledby="stay-label">
+              <p class="gift-sub" id="stay-label">Nights</p>
+              <div class="gift-options">
+              <label class="gift-option"><input type="radio" name="stay" value="one"><span><b>1 night</b><small>Sunday to Thursday</small></span><span class="amount" id="price-one"></span></label>
+              <label class="gift-option"><input type="radio" name="stay" value="two"><span><b>2 nights</b><small>Sunday to Thursday</small></span><span class="amount" id="price-two"></span></label>
+              <label class="gift-option"><input type="radio" name="stay" value="weekend"><span><b>Weekend</b><small>Friday and Saturday nights</small></span><span class="amount" id="price-weekend"></span></label>
+              <label class="gift-option"><input type="radio" name="stay" value="more"><span><b>More nights</b><small id="nights-label"></small></span><span class="amount" id="price-more"></span></label>
+              </div>
             </div>
             <div class="gift-stepper" id="gift-nights" hidden>
               <button type="button" id="nights-less" aria-label="One night fewer">&minus;</button>
@@ -90,50 +92,49 @@
             <input type="hidden" name="nights" value="3">
             <p class="gift-note strong" id="one-night-note" hidden>From mid-May through October we have a two-night minimum. One-night stays are available on many dates the rest of the year, or they can put this toward a longer stay.</p>
             <p class="gift-note" id="gift-covers"></p>
-          </fieldset>
-
-          <fieldset class="gift-step" data-step="extra" hidden>
-            <legend tabindex="-1">Add extra for breakfast, wine or a package?</legend>
-            <div class="gift-chips">
-            <label class="gift-chip"><input type="radio" name="extra" value="0" checked>No extra</label>
-            <label class="gift-chip"><input type="radio" name="extra" value="5000">$50</label>
-            <label class="gift-chip"><input type="radio" name="extra" value="10000">$100</label>
-            <label class="gift-chip"><input type="radio" name="extra" value="20000">$200</label>
-            <label class="gift-chip"><input type="radio" name="extra" value="other">Other</label>
+            <div role="radiogroup" aria-labelledby="extra-label">
+              <p class="gift-sub" id="extra-label">Extra for breakfast, wine or a package (<a href="enhancements.html" target="_blank">see prices</a>)</p>
+              <div class="gift-chips">
+              <label class="gift-chip"><input type="radio" name="extra" value="0" checked>No extra</label>
+              <label class="gift-chip"><input type="radio" name="extra" value="5000">$50</label>
+              <label class="gift-chip"><input type="radio" name="extra" value="10000">$100</label>
+              <label class="gift-chip"><input type="radio" name="extra" value="20000">$200</label>
+              <label class="gift-chip"><input type="radio" name="extra" value="other">Other</label>
+              </div>
             </div>
             <label class="gift-field" id="gift-other" style="margin-top:1.25rem;" hidden>Amount ($)<input type="text" name="otherExtra" inputmode="numeric" maxlength="7" autocomplete="off"></label>
-            <p class="gift-note"><a href="enhancements.html" target="_blank">See enhancements and prices</a></p>
           </fieldset>
 
-          <fieldset class="gift-step" data-step="who" hidden>
-            <legend tabindex="-1">Who is it for?</legend>
+          <fieldset class="gift-step" data-step="card" hidden>
+            <legend tabindex="-1">Personalize the card</legend>
             <div class="gift-pair">
               <label class="gift-field">Their name<input type="text" name="recipientName" maxlength="50" autocomplete="off"></label>
               <label class="gift-field">Your name<input type="text" name="senderName" maxlength="50" autocomplete="name"></label>
             </div>
+            <div class="gift-pair">
+              <label class="gift-field">Their email<input type="email" name="recipientEmail" maxlength="254" autocomplete="off"></label>
+              <label class="gift-field">Your email<input type="email" name="buyerEmail" maxlength="254" autocomplete="email"></label>
+            </div>
             <div role="radiogroup" aria-labelledby="occasion-label">
-              <p class="gift-sub" id="occasion-label" style="margin-top:0;">Occasion</p>
+              <p class="gift-sub" id="occasion-label">Occasion</p>
               <div class="gift-chips">
-            <label class="gift-chip"><input type="radio" name="occasion" value="birthday">Birthday</label>
-            <label class="gift-chip"><input type="radio" name="occasion" value="anniversary">Anniversary</label>
-            <label class="gift-chip"><input type="radio" name="occasion" value="wedding">Wedding</label>
-            <label class="gift-chip"><input type="radio" name="occasion" value="holiday">Holidays</label>
-            <label class="gift-chip"><input type="radio" name="occasion" value="thank-you">Thank you</label>
-            <label class="gift-chip"><input type="radio" name="occasion" value="just-because">Just because</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="birthday">Birthday</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="anniversary">Anniversary</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="wedding">Wedding</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="holiday">Holidays</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="thank-you">Thank you</label>
+              <label class="gift-chip"><input type="radio" name="occasion" value="just-because">Just because</label>
               </div>
             </div>
             <label class="gift-field" style="margin-top:1.5rem;">Message (optional) <span class="count" id="message-left" aria-hidden="true">200</span><textarea name="message" maxlength="200" rows="3"></textarea></label>
-          </fieldset>
-
-          <fieldset class="gift-step" data-step="send" hidden>
-            <legend tabindex="-1">When should we send it?</legend>
-            <div class="gift-chips" style="margin-bottom:1.5rem;">
-            <label class="gift-chip"><input type="radio" name="when" value="now" checked>Right away</label>
-            <label class="gift-chip"><input type="radio" name="when" value="later">Pick a day</label>
+            <div role="radiogroup" aria-labelledby="when-label">
+              <p class="gift-sub" id="when-label">Send it</p>
+              <div class="gift-chips">
+              <label class="gift-chip"><input type="radio" name="when" value="now" checked>Right away</label>
+              <label class="gift-chip"><input type="radio" name="when" value="later">Pick a day</label>
+              </div>
             </div>
-            <label class="gift-field" id="gift-day" hidden>Send on (8 AM Mountain Time)<input type="date" name="sendOn"></label>
-            <label class="gift-field">Their email<input type="email" name="recipientEmail" maxlength="254" autocomplete="off"></label>
-            <label class="gift-field">Your email<input type="email" name="buyerEmail" maxlength="254" autocomplete="email"></label>
+            <label class="gift-field" id="gift-day" style="margin-top:1.1rem;" hidden>Send on (8 AM Mountain Time)<input type="date" name="sendOn"></label>
           </fieldset>
 
           <fieldset class="gift-step" data-step="review" hidden>
@@ -207,6 +208,6 @@
     </div>
   </footer>
   <script src="js/main.js"></script>
-  <script src="js/gift-cards.js"></script>
+  <script src="js/gift-cards.js?v=2"></script>
 </body>
 </html>

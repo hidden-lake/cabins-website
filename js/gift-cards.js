@@ -106,6 +106,7 @@
       var rows = [
         [stayLabel(), dollars(price(field.stay.value, nights()))],
         x > 0 ? ['Extra for enhancements', dollars(x)] : null,
+        x > 0 ? ['Total', dollars(sum)] : null,
         ['To', field.recipientName.value.trim() + ', ' + field.recipientEmail.value.trim()],
         ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
       ].filter(Boolean);
@@ -120,7 +121,7 @@
         });
         dl.appendChild(div);
       });
-      nextBtn.textContent = 'Pay ' + dollars(sum);
+      nextBtn.textContent = 'Pay';
     } else {
       nextBtn.textContent = 'Continue';
     }
@@ -143,32 +144,41 @@
   }
 
   function fail(message, input) {
+    form.querySelectorAll('[aria-invalid]').forEach(function (el) {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
+    if (message) {
+      // Steps are long, so the message goes next to the field it's about
+      var group = input && (input.closest('.gift-pair') || input.closest('[role=radiogroup], .gift-field'));
+      if (group) group.after(errorBox); else form.querySelector('.gift-actions').before(errorBox);
+    }
     errorBox.textContent = message;
     errorBox.hidden = !message;
-    form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
-    if (input && input.focus) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
+    if (input) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'gift-error');
+      input.focus({ preventScroll: true });
+      errorBox.scrollIntoView({ block: 'center' });
+    }
     return !message;
   }
 
   function check(step) {
-    if (step === 'guests') return field.guests.value ? true : fail('Choose 2 or 4 people.');
-    if (step === 'stay') return field.stay.value ? true : fail('Choose a stay.');
-    if (step === 'extra') {
+    if (step === 'stay') {
+      if (!field.stay.value) return fail('Choose how many nights.', form.querySelector('[name=stay]'));
       var x = extra();
       if (field.extra.value === 'other' && !(x >= 100 && x <= config.maxExtra && x % 100 === 0)) {
         return fail('Enter a whole dollar amount up to ' + dollars(config.maxExtra) + '.', field.otherExtra);
       }
       return true;
     }
-    if (step === 'who') {
+    if (step === 'card') {
       if (!field.recipientName.value.trim()) return fail('Add their name.', field.recipientName);
       if (!field.senderName.value.trim()) return fail('Add your name.', field.senderName);
-      if (!field.occasion.value) return fail('Choose an occasion.');
-      return true;
-    }
-    if (step === 'send') {
       if (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity()) return fail('Check their email address.', field.recipientEmail);
       if (!field.buyerEmail.value.trim() || !field.buyerEmail.checkValidity()) return fail('Check your email address.', field.buyerEmail);
+      if (!field.occasion.value) return fail('Choose an occasion.', form.querySelector('[name=occasion]'));
       if (field.when.value === 'later' && (!field.sendOn.value || !field.sendOn.checkValidity())) return fail('Choose a day from tomorrow on.', field.sendOn);
       return true;
     }
@@ -267,16 +277,6 @@
 
   // ---- Start ----
   form.addEventListener('input', function () { if (config) { fail(''); render(); } });
-  form.addEventListener('click', function (e) {
-    // Choosing guests or a fixed stay is the whole step, so move on. Mouse and
-    // touch only: arrow keys also fire click (with detail 0) as they move.
-    var input = e.target;
-    if (!config || input.type !== 'radio' || !e.detail) return;
-    if (input.name === 'guests' || input.value === 'two' || input.value === 'weekend') {
-      var from = current;
-      setTimeout(function () { if (current === from) show(current + 1, true); }, 220);
-    }
-  });
   $('nights-less').addEventListener('click', function () { field.nights.value = Math.max(3, nights() - 1); render(); });
   $('nights-more').addEventListener('click', function () { field.nights.value = Math.min(config.maxNights, nights() + 1); render(); });
   backBtn.addEventListener('click', function () { show(current - 1, true); });
@@ -293,7 +293,7 @@
     showDone(query.get('session_id'), 5);
     return;
   }
-  fetch('data/gift-cards.json').then(function (res) {
+  fetch('data/gift-cards.json', { cache: 'no-cache' }).then(function (res) {
     if (!res.ok) throw new Error('config');
     return res.json();
   }).then(function (data) {
@@ -305,7 +305,10 @@
     if (cancelled) window.history.replaceState(null, '', window.location.pathname);
     root.classList.add('is-ready');
     show(cancelled && restored ? steps.length - 1 : 0, false);
-    if (cancelled) fail('You haven’t been charged.');
+    if (cancelled) {
+      fail('You haven’t been charged.');
+      errorBox.scrollIntoView({ block: 'center' });
+    }
   }).catch(function () {
     fail('Gift cards couldn’t load. Please refresh, or call us at (303) 674-1901.');
   });
