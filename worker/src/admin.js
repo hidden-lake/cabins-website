@@ -20,7 +20,7 @@ async function allowed(request, env) {
 
 function statusText(r) {
   if (r.status === 'sent') return `Sent ${when(r.sent_at)}`;
-  if (r.status === 'buyer') return 'Buyer is sending it';
+  if (r.status === 'buyer') return 'Buyer only';
   if (r.status === 'failed') return `<b class="bad">Not delivered</b><br><small>${esc(r.last_error)}</small>`;
   return `Sends ${r.send_on ? when(r.send_at) : 'now'}${r.last_error ? `<br><small>${esc(r.last_error)}</small>` : ''}`;
 }

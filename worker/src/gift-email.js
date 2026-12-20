@@ -72,14 +72,14 @@ export function sendRecipientEmail(env, row, card, pdf) {
 
 export function sendBuyerEmail(env, row, card, pdf) {
   const selfSend = !row.recipient_email;
-  const when = selfSend ? 'Your gift card is attached, ready to send or print.' : row.send_on ? `We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : `We're emailing it to ${row.recipient_email}.`;
-  const copy = selfSend ? '' : ' A copy is attached.';
+  const alsoTo = selfSend ? '' : row.send_on ? ` We'll email it to ${row.recipient_email} on ${longDate(row.send_on)}.` : ` We're emailing it to ${row.recipient_email} too.`;
+  const note = `Your gift card is attached.${alsoTo}`;
   const html = shell(`<tr><td style="padding:32px 36px;${SANS}color:#434343;font-size:15px;line-height:1.7;">
 <div style="${SERIF}color:#2c4a3e;font-size:26px;font-weight:600;padding-bottom:12px;">Your gift for ${esc(card.recipient)}</div>
-${esc(when)}${copy}<br><br>
+${esc(note)}<br><br>
 ${esc(card.stay)}${card.extra ? `, ${esc(card.extra)}` : ''}<br><strong>${esc(card.value)}</strong> &nbsp;&middot;&nbsp; <strong>${esc(card.code)}</strong><br><br>
 Something to change? Reply to this email or call <a href="tel:+13036741901" style="color:#2c4a3e;">(303) 674-1901</a>.</td></tr>`);
-  const text = `Your gift for ${card.recipient}\n\n${when}${copy}\n\n${card.stay}${card.extra ? `, ${card.extra}` : ''}\n${card.value} - ${card.code}\n\nSomething to change? Reply to this email or call (303) 674-1901.`;
+  const text = `Your gift for ${card.recipient}\n\n${note}\n\n${card.stay}${card.extra ? `, ${card.extra}` : ''}\n${card.value} - ${card.code}\n\nSomething to change? Reply to this email or call (303) 674-1901.`;
   return send(env, { to: row.buyer_email, cc: selfSend ? INBOX : undefined, subject: `Your gift card for ${card.recipient}`, html, text, pdf, code: card.code });
 }
 

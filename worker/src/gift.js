@@ -99,7 +99,7 @@ export function readOrder(body, now = Date.now()) {
   if (!Object.hasOwn(config.occasions, body.occasion)) throw new UserError('Please choose an occasion.');
 
   let sendAt = 0;
-  const selfSend = body.selfSend === true; // the buyer passes the card on; we never email the recipient
+  const selfSend = body.selfSend === true; // the buyer didn't want the recipient emailed
   const sendOn = selfSend ? '' : body.sendOn || '';
   if (sendOn) {
     const valid = typeof sendOn === 'string' && DATE_RE.test(sendOn) && !Number.isNaN(Date.parse(sendOn))
@@ -227,7 +227,7 @@ async function confirmPayment(env, row) {
     return row;
   }
   const won = await env.DB.prepare(
-    // 'buyer': the buyer is sending it themselves, so it never enters the delivery queue
+    // 'buyer': only the buyer gets it, so it never enters the delivery queue
     "UPDATE gift_cards SET status = CASE recipient_email WHEN '' THEN 'buyer' ELSE 'scheduled' END, paid_at = ?, stripe_payment_id = ? WHERE id = ? AND status = 'pending'"
   ).bind(Date.now(), session.payment_intent || '', row.id).run();
   const paid = await byId(env, row.id);
@@ -308,7 +308,7 @@ async function tellBuyer(env, { id }, now = Date.now()) {
   } catch (err) {
     console.error('Buyer email failed', id, err.message);
     if (!err.permanent) return; // a rejected address won't start working; anything else might
-    // When the buyer is sending it themselves, this email was the only one: staff need to know
+    // With no email to the recipient, this was the only one: staff need to know
     await env.DB.prepare("UPDATE gift_cards SET status = 'failed', last_error = ?, alert_pending = 1 WHERE id = ? AND status = 'buyer'")
       .bind(String(err.message).slice(0, 300), id).run();
     await alertStaff(env);

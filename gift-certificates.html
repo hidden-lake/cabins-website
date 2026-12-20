@@ -110,6 +110,7 @@
               <label class="gift-field">Their name<input type="text" name="recipientName" maxlength="50" autocomplete="off"></label>
               <label class="gift-field">Your name<input type="text" name="senderName" maxlength="50" autocomplete="name"></label>
             </div>
+            <label class="gift-field">Your email, for the PDF<input type="email" name="buyerEmail" maxlength="254" autocomplete="email"></label>
             <div role="radiogroup" aria-labelledby="occasion-label">
               <p class="gift-sub" id="occasion-label">Occasion</p>
               <div class="gift-chips">
@@ -122,18 +123,23 @@
               </div>
             </div>
             <label class="gift-field" style="margin-top:1.5rem;">Message (optional) <span class="count" id="message-left" aria-hidden="true">200</span><textarea name="message" maxlength="200" rows="3"></textarea></label>
-            <div role="radiogroup" aria-labelledby="when-label">
-              <p class="gift-sub" id="when-label">Send it</p>
+            <div role="radiogroup" aria-labelledby="email-them-label">
+              <p class="gift-sub" id="email-them-label">Email it to them?</p>
               <div class="gift-chips">
-              <label class="gift-chip"><input type="radio" name="when" value="now" checked>Right away</label>
-              <label class="gift-chip"><input type="radio" name="when" value="later">Pick a day</label>
-              <label class="gift-chip"><input type="radio" name="when" value="self">I&rsquo;ll send it myself</label>
+              <label class="gift-chip"><input type="radio" name="emailThem" value="yes" checked>Yes</label>
+              <label class="gift-chip"><input type="radio" name="emailThem" value="no">No</label>
               </div>
             </div>
-            <label class="gift-field" id="gift-day" style="margin-top:1.1rem;" hidden>Send on (8 AM Mountain Time)<input type="date" name="sendOn"></label>
-            <div class="gift-pair" style="margin-top:1.5rem;">
-              <label class="gift-field" id="gift-their-email">Their email<input type="email" name="recipientEmail" maxlength="254" autocomplete="off"></label>
-              <label class="gift-field">Your email<input type="email" name="buyerEmail" maxlength="254" autocomplete="email"></label>
+            <div id="gift-email-them" style="margin-top:1.5rem;">
+              <label class="gift-field">Their email<input type="email" name="recipientEmail" maxlength="254" autocomplete="off"></label>
+              <div role="radiogroup" aria-labelledby="when-label">
+                <p class="gift-sub" id="when-label">Send it</p>
+                <div class="gift-chips">
+                <label class="gift-chip"><input type="radio" name="when" value="now" checked>Right away</label>
+                <label class="gift-chip"><input type="radio" name="when" value="later">Pick a day</label>
+                </div>
+              </div>
+              <label class="gift-field" id="gift-day" style="margin-top:1.1rem;" hidden>Send on (8 AM Mountain Time)<input type="date" name="sendOn"></label>
             </div>
           </fieldset>
 

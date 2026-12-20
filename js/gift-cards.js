@@ -35,7 +35,7 @@
     if (field.extra.value !== 'other') return Number(field.extra.value || 0);
     return Math.round(Number(String(field.otherExtra.value).replace(/[$,\s]/g, '')) * 100);
   }
-  function selfSend() { return field.when.value === 'self'; }
+  function selfSend() { return field.emailThem.value === 'no'; }
   function stayLabel() {
     var people = field.guests.value === '4' ? 'four' : 'two';
     var stay = field.stay.value;
@@ -88,7 +88,7 @@
     $('nights-more').disabled = nights() >= config.maxNights;
     $('gift-other').hidden = field.extra.value !== 'other';
     $('gift-day').hidden = field.when.value !== 'later';
-    $('gift-their-email').hidden = selfSend();
+    $('gift-email-them').hidden = selfSend();
     $('message-left').textContent = config.maxMessage - field.message.value.length;
 
     var sum = total();
@@ -126,7 +126,8 @@
         due < sum ? [config.sale.percent + '% off', '−' + dollars(sum - due)] : null,
         x > 0 || due < sum ? ['Total', dollars(due)] : null,
         ['To', field.recipientName.value.trim() + (selfSend() ? '' : ', ' + field.recipientEmail.value.trim())],
-        selfSend() ? ['Sends to you', field.buyerEmail.value.trim()] : ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
+        selfSend() ? null : ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment'],
+        ['Your PDF', field.buyerEmail.value.trim()]
       ].filter(Boolean);
       var dl = $('gift-review');
       dl.textContent = '';
@@ -195,17 +196,18 @@
     if (step === 'card') {
       if (!field.recipientName.value.trim()) return fail('Add their name.', field.recipientName);
       if (!field.senderName.value.trim()) return fail('Add your name.', field.senderName);
-      if (!field.occasion.value) return fail('Choose an occasion.', form.querySelector('[name=occasion]'));
-      if (field.when.value === 'later' && (!field.sendOn.value || !field.sendOn.checkValidity())) return fail('Choose a day from tomorrow on.', field.sendOn);
-      if (!selfSend() && (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity())) return fail('Check their email address.', field.recipientEmail);
       if (!field.buyerEmail.value.trim() || !field.buyerEmail.checkValidity()) return fail('Check your email address.', field.buyerEmail);
+      if (!field.occasion.value) return fail('Choose an occasion.', form.querySelector('[name=occasion]'));
+      if (selfSend()) return true;
+      if (!field.recipientEmail.value.trim() || !field.recipientEmail.checkValidity()) return fail('Check their email address.', field.recipientEmail);
+      if (field.when.value === 'later' && (!field.sendOn.value || !field.sendOn.checkValidity())) return fail('Choose a day from tomorrow on.', field.sendOn);
       return true;
     }
     return true;
   }
 
   // ---- Draft, so cancelling on Stripe's page doesn't lose anything ----
-  var SAVED = ['guests', 'stay', 'nights', 'extra', 'otherExtra', 'recipientName', 'senderName', 'occasion', 'message', 'recipientEmail', 'buyerEmail', 'when', 'sendOn'];
+  var SAVED = ['guests', 'stay', 'nights', 'extra', 'otherExtra', 'recipientName', 'senderName', 'occasion', 'message', 'recipientEmail', 'buyerEmail', 'emailThem', 'when', 'sendOn'];
   function saveDraft() {
     var d = {};
     SAVED.forEach(function (k) { d[k] = field[k].value; });
@@ -235,7 +237,7 @@
         recipientName: field.recipientName.value, recipientEmail: selfSend() ? '' : field.recipientEmail.value, selfSend: selfSend(),
         senderName: field.senderName.value, buyerEmail: field.buyerEmail.value,
         occasion: field.occasion.value, message: field.message.value,
-        sendOn: field.when.value === 'later' ? field.sendOn.value : '',
+        sendOn: !selfSend() && field.when.value === 'later' ? field.sendOn.value : '',
         oppref: click.oppref, obref: click.obref
       })
     }).then(function (res) { return res.json(); }).then(function (data) {
@@ -267,9 +269,9 @@
       fillCard(data.card);
       $('gift-preview').hidden = false;
       $('done-title').textContent = data.selfSend ? 'Your gift card is ready' : data.sendOn ? 'Your gift is scheduled' : 'Your gift is on its way';
-      $('done-text').textContent = data.selfSend ? 'We’re emailing it to you too.' : data.sendOn
-        ? 'We’ll email it to ' + data.card.recipient + ' on ' + longDate(data.sendOn) + '.'
-        : 'We’re emailing it to ' + data.card.recipient + ' now.';
+      $('done-text').textContent = (data.selfSend ? '' : data.sendOn
+        ? 'We’ll email it to ' + data.card.recipient + ' on ' + longDate(data.sendOn) + '. '
+        : 'We’re emailing it to ' + data.card.recipient + ' now. ') + 'We’re emailing you the PDF.';
       $('done-pdf').href = API + '/gift/card.pdf?session_id=' + encodeURIComponent(sessionId);
       $('done-actions').hidden = false;
       report(data);
