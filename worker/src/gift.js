@@ -61,6 +61,13 @@ export function sendTime(day) {
   return noon + (SEND_HOUR - hour) * 60 * MINUTE;
 }
 
+/** What a card worth `cents` costs when bought at `now`. On sale or not, the card keeps its full value. */
+export function priceAt(cents, now) {
+  const { sale } = config;
+  const today = denverDate(now);
+  return sale && today >= sale.from && today <= sale.through ? (cents * (100 - sale.percent)) / 100 : cents;
+}
+
 // ---- Validation ----
 
 function text(value, max, missing) {
@@ -102,7 +109,8 @@ export function readOrder(body, now = Date.now()) {
   }
 
   const total = stay.cents + extra;
-  if (body.total !== total) throw new UserError('Our prices just changed. Please refresh the page and try again.');
+  const charge = priceAt(total, now);
+  if (body.total !== total || (body.charge ?? charge) !== charge) throw new UserError('Our prices just changed. Please refresh the page and try again.');
 
   const clean = (v) => (typeof v === 'string' && v.length <= 2000 ? v : '');
   return {
@@ -156,9 +164,10 @@ async function stripe(env, path, form, idempotencyKey) {
 }
 
 async function checkout(env, body, origin) {
-  const order = readOrder(body);
+  const now = Date.now();
+  const order = readOrder(body, now);
   const id = crypto.randomUUID();
-  const row = { id, code: newCode(), created_at: Date.now(), ...order };
+  const row = { id, code: newCode(), created_at: now, ...order };
   const cols = Object.keys(row);
   await env.DB.prepare(`INSERT INTO gift_cards (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`)
     .bind(...Object.values(row)).run();
@@ -178,13 +187,14 @@ async function checkout(env, body, origin) {
   });
   const lines = [[`Gift card: ${order.stay}`, order.stay_cents]];
   if (order.extra_cents) lines.push(['Gift card: extra for enhancements', order.extra_cents]);
-  lines.forEach(([label, cents], i) => {
+  lines.forEach(([label, value], i) => {
+    const cents = priceAt(value, now);
     form.set(`line_items[${i}][quantity]`, '1');
     form.set(`line_items[${i}][price_data][currency]`, 'usd');
     form.set(`line_items[${i}][price_data][unit_amount]`, String(cents));
-    form.set(`line_items[${i}][price_data][product_data][name]`, label);
+    form.set(`line_items[${i}][price_data][product_data][name]`, cents < value ? `${label} (${config.sale.percent}% off)` : label);
   });
-  const metadata = { source: 'gift-card', gift_id: id, gift_code: row.code };
+  const metadata = { source: 'gift-card', gift_id: id, gift_code: row.code, charge_cents: String(priceAt(order.total_cents, now)) };
   for (const [k, v] of Object.entries(metadata)) {
     form.set(`metadata[${k}]`, v);
     form.set(`payment_intent_data[metadata][${k}]`, v);
@@ -210,8 +220,9 @@ async function confirmPayment(env, row) {
     return null;
   }
   if (session.payment_status !== 'paid') return row;
-  if (session.amount_total !== row.total_cents || session.currency !== 'usd') {
-    console.error('Gift card amount mismatch', row.id, session.amount_total, row.total_cents);
+  const due = Number(session.metadata?.charge_cents || row.total_cents);
+  if (session.amount_total !== due || session.currency !== 'usd') {
+    console.error('Gift card amount mismatch', row.id, session.amount_total, due);
     return row;
   }
   const won = await env.DB.prepare(
@@ -317,7 +328,7 @@ async function reportConversion(env, row) {
           action_source: 'web',
           ...(oppref && { oppref }),
           ...(obref && { user: { obref } }),
-          data: { type: 'contents', amount: row.total_cents, currency: 'USD', contents: [{ id: 'gift-card', name: row.stay, content_type: 'product', quantity: 1 }] },
+          data: { type: 'contents', amount: priceAt(row.total_cents, row.created_at), currency: 'USD', contents: [{ id: 'gift-card', name: row.stay, content_type: 'product', quantity: 1 }] },
         }],
       }),
     });
@@ -365,7 +376,7 @@ export async function handleGift(request, env, ctx, url, reply) {
         });
       }
       ctx.waitUntil(Promise.all([deliver(env, row), tellBuyer(env, row)]));
-      return reply(200, { paid: true, id: row.id, sendOn: row.send_on, total: row.total_cents, guests: row.guests, card: cardFor(row) });
+      return reply(200, { paid: true, id: row.id, sendOn: row.send_on, total: priceAt(row.total_cents, row.created_at), guests: row.guests, card: cardFor(row) });
     } catch (err) {
       console.error('Gift status failed', err.message);
       return reply(502, { error: 'Could not look up that gift card right now.' });

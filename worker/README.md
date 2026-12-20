@@ -80,7 +80,8 @@ a code, fix an email address and resend, and record what has been spent. eviivo 
 take these codes, so staff check the balance here and take it off the booking by hand.
 
 **Prices and limits** are in `data/gift-cards.json`. Change them, then deploy the site
-**and** the worker. If the two differ, buyers see "prices just changed" and aren't charged.
+**and** the worker. If the two differ, buyers see "prices just changed" and aren't charged. `sale` takes a percentage off what
+buyers pay between two dates (Mountain Time, inclusive); the card keeps its full value.
 
 **Card design:** `src/gift-pdf.js`. Rebuild its fonts and photo with
 `scripts/build-card-assets.py`, and keep `css/gift-cards.css` matching.
