@@ -4,6 +4,7 @@
 .gift-section { padding-top: 4rem; }
 .gift-main { min-width: 0; }
 
+.gift-sale { margin-bottom: 1.25rem; color: var(--color-primary); font-weight: 600; }
 .gift-bar { height: 3px; background: var(--color-border); border-radius: 2px; overflow: hidden; margin-bottom: 2rem; }
 .gift-bar span { display: block; height: 100%; width: 0; background: var(--color-primary); transition: width 0.35s ease; }
 
@@ -58,6 +59,7 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 .gift-actions .btn { min-height: 48px; }
 .gift-actions .btn:disabled { opacity: 0.6; cursor: wait; }
 .gift-back { background: none; border: 0; color: var(--color-primary); font: 600 0.9375rem var(--font-body); padding: 0.75rem 0.5rem; cursor: pointer; }
+.gift-sum del { margin-right: 0.5rem; font-size: 1rem; color: var(--color-text-light); }
 .gift-sum { margin-left: auto; font-variant-numeric: lining-nums; font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-primary); }
 
 /* The card: same layout as the PDF in worker/src/gift-pdf.js */

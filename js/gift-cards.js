@@ -48,6 +48,12 @@
     if (!field.stay.value) return 0;
     return price(field.stay.value, nights()) + (extra() > 0 ? extra() : 0);
   }
+  /** What a card worth `cents` costs today. The card keeps its full value. */
+  function charge(cents) {
+    var sale = config.sale;
+    var today = isoDay(0);
+    return sale && today >= sale.from && today <= sale.through ? cents * (100 - sale.percent) / 100 : cents;
+  }
   function longDate(day) {
     return new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }
@@ -100,13 +106,25 @@
       code: sum ? 'CR-••••-••••' : '',
       terms: config.terms
     });
-    $('gift-total').textContent = sum && current < steps.length - 1 ? dollars(sum) : '';
+    var due = charge(sum);
+    var totalBox = $('gift-total');
+    totalBox.textContent = sum && current < steps.length - 1 ? dollars(due) : '';
+    if (totalBox.textContent && due < sum) {
+      var was = document.createElement('del');
+      was.textContent = dollars(sum);
+      totalBox.prepend(was);
+    }
+    $('gift-sale').hidden = charge(100) === 100;
+    if (charge(100) < 100) {
+      $('gift-sale').textContent = config.sale.percent + '% off through ' + longDate(config.sale.through).split(', ')[1] + '. The card keeps its full value.';
+    }
 
     if (current === steps.length - 1) {
       var rows = [
         [stayLabel(), dollars(price(field.stay.value, nights()))],
         x > 0 ? ['Extra for enhancements', dollars(x)] : null,
-        x > 0 ? ['Total', dollars(sum)] : null,
+        due < sum ? [config.sale.percent + '% off', '−' + dollars(sum - due)] : null,
+        x > 0 || due < sum ? ['Total', dollars(due)] : null,
         ['To', field.recipientName.value.trim() + ', ' + field.recipientEmail.value.trim()],
         ['Sends', field.when.value === 'later' ? longDate(field.sendOn.value) : 'Right after payment']
       ].filter(Boolean);
@@ -207,12 +225,12 @@
     saveDraft();
     var click = window.CRC ? window.CRC.adClick() : {};
     var sum = total();
-    track('begin_checkout', { currency: 'USD', value: sum / 100, items: [{ item_id: 'gift-card', item_name: stayLabel(), price: sum / 100, quantity: 1 }] });
+    track('begin_checkout', { currency: 'USD', value: charge(sum) / 100, items: [{ item_id: 'gift-card', item_name: stayLabel(), price: charge(sum) / 100, quantity: 1 }] });
     fetch(API + '/gift/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        guests: Number(field.guests.value), stay: field.stay.value, nights: nights(), extra: extra(), total: sum,
+        guests: Number(field.guests.value), stay: field.stay.value, nights: nights(), extra: extra(), total: sum, charge: charge(sum),
         recipientName: field.recipientName.value, recipientEmail: field.recipientEmail.value,
         senderName: field.senderName.value, buyerEmail: field.buyerEmail.value,
         occasion: field.occasion.value, message: field.message.value,
@@ -276,7 +294,13 @@
   }
 
   // ---- Start ----
-  form.addEventListener('input', function () { if (config) { fail(''); render(); } });
+  form.addEventListener('input', function (e) {
+    if (!config) return;
+    render();
+    // An error stays until its own field changes, or that field is no longer asked for
+    var bad = form.querySelector('[aria-invalid]');
+    if (!bad || bad.name === e.target.name || !bad.offsetParent) fail('');
+  });
   $('nights-less').addEventListener('click', function () { field.nights.value = Math.max(3, nights() - 1); render(); });
   $('nights-more').addEventListener('click', function () { field.nights.value = Math.min(config.maxNights, nights() + 1); render(); });
   backBtn.addEventListener('click', function () { show(current - 1, true); });
