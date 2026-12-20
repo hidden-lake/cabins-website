@@ -48,7 +48,8 @@ const SERIF = "font-family:'Playfair Display',Georgia,'Times New Roman',serif;";
 const SANS = "font-family:'Open Sans',Helvetica,Arial,sans-serif;";
 
 function cardHtml(card) {
-  return `<tr><td><a href="${CABINS_URL}"><img src="${SITE}/images/gift/email-header.jpg" width="600" alt="The Cabins at Country Road, beside Bear Creek" style="display:block;width:100%;height:auto;border:0;"></a></td></tr>
+  return `<tr><td><img src="${SITE}/images/gift/garland.jpg" width="600" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+<tr><td><a href="${CABINS_URL}"><img src="${SITE}/images/gift/email-header.jpg" width="600" alt="The Cabins at Country Road, beside Bear Creek" style="display:block;width:100%;height:auto;border:0;"></a></td></tr>
 <tr><td align="center" style="padding:36px 32px 8px;${SERIF}color:#434343;font-size:20px;font-style:italic;">${esc(card.greeting)}</td></tr>
 <tr><td align="center" style="padding:0 32px;${SERIF}color:#2c4a3e;font-size:36px;line-height:1.25;font-weight:600;">${esc(card.recipient)}</td></tr>
 <tr><td align="center" style="padding:14px 32px 0;${SERIF}color:#434343;font-size:22px;">${esc(card.stay)}</td></tr>
@@ -64,9 +65,8 @@ export function sendRecipientEmail(env, row, card, pdf) {
   const html = shell(`${cardHtml(card)}
 <tr><td align="center" style="padding:28px 32px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#2c4a3e" style="border-radius:4px;"><a href="${CABINS_URL}" style="display:inline-block;padding:15px 34px;${SANS}color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">See the Cabins</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:12px 32px 0;${SANS}font-size:15px;font-weight:600;"><a href="${CABINS_URL}" style="color:#2c4a3e;">thecabinsatcountryroad.com</a></td></tr>
-<tr><td align="center" style="padding:20px 40px 36px;${SANS}color:#434343;font-size:14px;line-height:1.7;">To book, call <a href="tel:+13036741901" style="color:#2c4a3e;">(303) 674-1901</a> or reply to this email with your code and dates.<br>
-${esc(card.terms)} On other dates, it goes toward your stay.</td></tr>`);
-  const text = `${card.greeting}, ${card.recipient}!\n\n${card.stay} at The Cabins at Country Road${card.extra ? `, ${card.extra}` : ''}\n${card.message ? `\n"${card.message}"\n` : ''}\nFrom ${card.sender}\n\nValue: ${card.value}\nCode: ${card.code}\n${card.terms} On other dates, it goes toward your stay.\n\nTo book, call (303) 674-1901 or reply to this email with your code and dates.\nSee the cabins: ${CABINS_URL}`;
+<tr><td align="center" style="padding:20px 40px 36px;${SANS}color:#434343;font-size:14px;line-height:1.7;">To book, call <a href="tel:+13036741901" style="color:#2c4a3e;">(303) 674-1901</a> or reply to this email with your code and dates.</td></tr>`);
+  const text = `${card.greeting}, ${card.recipient}!\n\n${card.stay} at The Cabins at Country Road${card.extra ? `, ${card.extra}` : ''}\n${card.message ? `\n"${card.message}"\n` : ''}\nFrom ${card.sender}\n\nValue: ${card.value}\nCode: ${card.code}\n\nTo book, call (303) 674-1901 or reply to this email with your code and dates.\nSee the cabins: ${CABINS_URL}`;
   return send(env, { to: row.recipient_email, cc: INBOX, subject: `${card.sender} sent you a stay at The Cabins at Country Road`, html, text, pdf, code: card.code, delivery: deliveryId(row) });
 }
 

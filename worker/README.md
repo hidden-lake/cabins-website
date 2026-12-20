@@ -83,7 +83,7 @@ take these codes, so staff check the balance here and take it off the booking by
 **and** the worker. If the two differ, buyers see "prices just changed" and aren't charged. `sale` takes a percentage off what
 buyers pay between two dates (Mountain Time, inclusive); the card keeps its full value.
 
-**Card design:** `src/gift-pdf.js`. Rebuild its fonts and photo with
+**Card design:** `src/gift-pdf.js`, with a holiday photo and border for now (`scripts/build-card-assets.py` says how to switch back). Rebuild its fonts and photo with
 `scripts/build-card-assets.py`, and keep `css/gift-cards.css` matching.
 
 A job runs every 5 minutes to send scheduled cards, retry failed emails and pick up

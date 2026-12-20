@@ -11,6 +11,7 @@ import bodyFont from './card/body.bin';
 import boldFont from './card/bold.bin';
 import photo from './card/photo.bin';
 import logo from './card/logo.bin';
+import panel from './card/panel.bin';
 
 const W = 612;
 const H = 396;
@@ -99,21 +100,21 @@ function links() {
   return [
     [0, 0, PHOTO_W, H, CABINS_URL],
     [CENTER - 70, H - 80, CENTER + 70, H - 26, CABINS_URL],
-    [CENTER - half - 4, 50, CENTER + half + 4, 67, CABINS_URL],
-    [at(phone), 37, at(phone) + width(phone, 'body', 7.6), 48, 'tel:+13036741901'],
-    [at(email), 37, at(email) + width(email, 'body', 7.6), 48, `mailto:${email}`],
+    [CENTER - half - 4, 40, CENTER + half + 4, 57, CABINS_URL],
+    [at(phone), 27, at(phone) + width(phone, 'body', 7.6), 38, 'tel:+13036741901'],
+    [at(email), 27, at(email) + width(email, 'body', 7.6), 38, `mailto:${email}`],
   ].map(([x1, y1, x2, y2, uri]) =>
     `<< /Type /Annot /Subtype /Link /Rect [${[x1, y1, x2, y2].map((n) => n.toFixed(1)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`).join(' ');
 }
 
-/** card: { greeting, recipient, sender, stay, extra, message, value, code, terms } - all strings */
+/** card: { greeting, recipient, sender, stay, extra, message, value, code } - all strings */
 function drawing(card) {
   const [lw, lh] = meta.images.logo;
   const logoH = 50;
   const logoW = (lw / lh) * logoH;
   let s = `${PAPER} rg 0 0 ${W} ${H} re f\n`;
   s += `q ${PHOTO_W} 0 0 ${H} 0 0 cm /photo Do Q\n`;
-  s += `q ${GREEN} RG 0.6 w ${PHOTO_W + 14} 14 ${W - PHOTO_W - 28} ${H - 28} re S Q\n`;
+  s += `q ${W - PHOTO_W} 0 0 ${H} ${PHOTO_W} 0 cm /panel Do Q\n`;
   s += `q ${logoW.toFixed(2)} 0 0 ${logoH} ${(CENTER - logoW / 2).toFixed(2)} ${H - 28 - logoH} cm /logo Do Q\n`;
 
   const name = fit(printable(card.recipient), 'heading', 29, 11);
@@ -136,16 +137,15 @@ function drawing(card) {
     s += centered(printable(card.extra), 'body', 9.5, y, INK);
   }
   const blockH = message.length * lineH + (message.length ? 8 : 0) + 8;
-  let my = y - 10 - Math.max(0, (y - 10 - 104 - blockH) / 2) - 8;
+  let my = y - 10 - Math.max(0, (y - 10 - 94 - blockH) / 2) - 8;
   for (const line of message) { s += centered(line, 'italic', size, my, INK); my -= lineH; }
   if (message.length) my -= 6;
   s += centered(sender.text, 'bold', sender.size, my, INK);
 
-  s += `q ${GREEN} RG 0.4 w ${CENTER - 120} 93 m ${CENTER + 120} 93 l S Q\n`;
-  s += centered(`${card.value}   ·   ${card.code}`, 'bold', 12.5, 74, GREEN, 0.6);
-  s += centered(WEBSITE, 'bold', 11, 55, GREEN);
-  s += centered(CONTACT, 'body', 7.6, 40, INK);
-  s += centered(card.terms, 'body', 7.6, 28, INK);
+  s += `q ${GREEN} RG 0.4 w ${CENTER - 120} 83 m ${CENTER + 120} 83 l S Q\n`;
+  s += centered(`${card.value}   ·   ${card.code}`, 'bold', 12.5, 64, GREEN, 0.6);
+  s += centered(WEBSITE, 'bold', 11, 45, GREEN);
+  s += centered(CONTACT, 'body', 7.6, 30, INK);
   return s;
 }
 
@@ -153,7 +153,7 @@ const latin1 = (str) => Uint8Array.from(str, (c) => c.charCodeAt(0));
 
 export function giftCardPdf(card) {
   const fonts = { heading: headingFont, italic: italicFont, body: bodyFont, bold: boldFont };
-  const images = { photo, logo };
+  const images = { photo, panel, logo };
   const objects = []; // each: [dictionary, optional stream bytes]
   const add = (dict, stream) => objects.push([dict, stream]);
 

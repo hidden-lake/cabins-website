@@ -4,12 +4,7 @@
     "2": { "weeknight": 36500, "weekend": 41000 },
     "4": { "weeknight": 46000, "weekend": 51000 }
   },
-  "sale": { "percent": 10, "from": "2026-12-20", "through": "2026-12-24" },
-  "covers": {
-    "2": "Covers our six two-guest cabins on most dates from November to mid-May, tax included. On other dates, it goes toward the stay. Any balance stays on the card.",
-    "4": "Covers The Huckleberry House on most dates from November to mid-May, tax included. On other dates, or in The Columbine Cottage, it goes toward the stay. Any balance stays on the card."
-  },
-  "terms": "Covers most dates November to mid-May. Never expires.",
+  "sale": { "percent": 10, "from": "2026-12-20", "through": "2026-12-31" },
   "maxNights": 14,
   "extras": [5000, 10000, 20000],
   "maxExtra": 100000,

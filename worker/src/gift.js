@@ -186,7 +186,7 @@ async function checkout(env, body, origin) {
     'payment_intent_data[description]': `Gift card ${row.code} - ${order.stay}`,
   });
   const lines = [[`Gift card: ${order.stay}`, order.stay_cents]];
-  if (order.extra_cents) lines.push(['Gift card: extra for enhancements', order.extra_cents]);
+  if (order.extra_cents) lines.push(['Gift card: enhancements', order.extra_cents]);
   lines.forEach(([label, value], i) => {
     const cents = priceAt(value, now);
     form.set(`line_items[${i}][quantity]`, '1');
@@ -243,7 +243,6 @@ export function cardFor(row) {
     message: row.message,
     value: dollars(row.total_cents),
     code: row.code,
-    terms: config.terms,
   };
 }
 

@@ -74,20 +74,17 @@
     $('card-sender').textContent = card.sender ? 'From ' + card.sender : '';
     $('card-value').textContent = card.value;
     $('card-code').textContent = card.code;
-    $('card-terms').textContent = card.terms;
   }
 
   function render() {
     ['one', 'two', 'weekend', 'more'].forEach(function (stay) {
-      $('price-' + stay).textContent = dollars(price(stay, nights()));
+      $('price-' + stay).textContent = dollars(price(stay, nights())) + ' value';
     });
     $('gift-nights').hidden = field.stay.value !== 'more';
     $('nights-count').textContent = nights() + ' nights';
     $('nights-label').textContent = field.stay.value === 'more' ? nights() + ' nights' : '3 nights shown, up to ' + config.maxNights;
     $('nights-less').disabled = nights() <= 3;
     $('nights-more').disabled = nights() >= config.maxNights;
-    $('one-night-note').hidden = field.stay.value !== 'one';
-    $('gift-covers').textContent = config.covers[field.guests.value || '2'];
     $('gift-other').hidden = field.extra.value !== 'other';
     $('gift-day').hidden = field.when.value !== 'later';
     $('message-left').textContent = config.maxMessage - field.message.value.length;
@@ -103,12 +100,12 @@
       message: field.message.value.trim(),
       sender: field.senderName.value.trim(),
       value: sum ? dollars(sum) : '',
-      code: sum ? 'CR-••••-••••' : '',
-      terms: config.terms
+      code: sum ? 'CR-••••-••••' : ''
     });
     var due = charge(sum);
     var totalBox = $('gift-total');
     totalBox.textContent = sum && current < steps.length - 1 ? dollars(due) : '';
+    totalBox.classList.toggle('on-sale', due < sum);
     if (totalBox.textContent && due < sum) {
       var was = document.createElement('del');
       was.textContent = dollars(sum);
@@ -116,13 +113,14 @@
     }
     $('gift-sale').hidden = charge(100) === 100;
     if (charge(100) < 100) {
-      $('gift-sale').textContent = config.sale.percent + '% off through ' + longDate(config.sale.through).split(', ')[1] + '. The card keeps its full value.';
+      $('sale-off').textContent = config.sale.percent + '% off gift cards';
+      $('sale-end').textContent = 'Ends ' + longDate(config.sale.through).split(', ')[1];
     }
 
     if (current === steps.length - 1) {
       var rows = [
         [stayLabel(), dollars(price(field.stay.value, nights()))],
-        x > 0 ? ['Extra for enhancements', dollars(x)] : null,
+        x > 0 ? ['Enhancements', dollars(x)] : null,
         due < sum ? [config.sale.percent + '% off', '−' + dollars(sum - due)] : null,
         x > 0 || due < sum ? ['Total', dollars(due)] : null,
         ['To', field.recipientName.value.trim() + ', ' + field.recipientEmail.value.trim()],
@@ -132,6 +130,7 @@
       dl.textContent = '';
       rows.forEach(function (r) {
         var div = document.createElement('div');
+        if (/% off$/.test(r[0])) div.className = 'on-sale';
         ['dt', 'dd'].forEach(function (tag, i) {
           var el = document.createElement(tag);
           el.textContent = r[i];
