@@ -49,6 +49,14 @@ export function priceStay(guests, stay, nights) {
   throw new UserError('Please choose how long the stay is.');
 }
 
+/** A card for a dollar amount instead of nights. */
+export function priceAmount(cents) {
+  if (!Number.isInteger(cents) || cents < config.minAmount || cents > config.maxAmount || cents % 100) {
+    throw new UserError(`Please choose a whole dollar amount from ${dollars(config.minAmount)} to ${dollars(config.maxAmount)}.`);
+  }
+  return { cents, label: `${dollars(cents)} toward a stay` };
+}
+
 // ---- Dates ----
 
 const denverDate = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: ZONE });
@@ -91,8 +99,10 @@ function name(value, missing) {
 
 export function readOrder(body, now = Date.now()) {
   if (!body || typeof body !== 'object') throw new UserError('Invalid request.');
-  const stay = priceStay(body.guests, body.stay, body.nights);
+  const byAmount = body.stay === 'amount';
+  const stay = byAmount ? priceAmount(body.amount) : priceStay(body.guests, body.stay, body.nights);
   const extra = body.extra || 0;
+  if (byAmount && extra) throw new UserError('Please add enhancements to the amount instead.');
   if (!Number.isInteger(extra) || extra < 0 || extra > config.maxExtra || extra % 100) {
     throw new UserError(`The extra amount must be between $0 and ${dollars(config.maxExtra)}.`);
   }
@@ -115,7 +125,7 @@ export function readOrder(body, now = Date.now()) {
 
   const clean = (v) => (typeof v === 'string' && v.length <= 2000 ? v : '');
   return {
-    guests: body.guests,
+    guests: byAmount ? 0 : body.guests,
     stay: stay.label,
     stay_cents: stay.cents,
     extra_cents: extra,
