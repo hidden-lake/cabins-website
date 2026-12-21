@@ -22,8 +22,9 @@
   function track(name, params) { if (window.CRC) window.CRC.ga(name, params); }
 
   // ---- What's been chosen (the worker re-does this maths and has the final say) ----
+  function isAmount() { return field.guests.value === 'amount'; }
   function price(stay, nights) {
-    var rate = config.nightly[field.guests.value || '2'];
+    var rate = config.nightly[field.guests.value === '4' ? '4' : '2'];
     if (stay === 'one') return rate.weeknight;
     if (stay === 'two') return rate.weeknight * 2;
     if (stay === 'weekend') return rate.weekend * 2;
@@ -35,8 +36,18 @@
     if (field.extra.value !== 'other') return Number(field.extra.value || 0);
     return Math.round(Number(String(field.otherExtra.value).replace(/[$,\s]/g, '')) * 100);
   }
+  /** An "amount" card's value in cents, or NaN while "Other" is blank or not a number. */
+  function amount() {
+    if (field.amount.value !== 'other') return Number(field.amount.value);
+    var raw = String(field.otherAmount.value).replace(/[$,\s]/g, '');
+    return raw ? Math.round(Number(raw) * 100) : NaN;
+  }
+  function amountOk(cents) { return cents >= config.minAmount && cents <= config.maxAmount && cents % 100 === 0; }
+  /** Value of the stay or amount, before any enhancements. */
+  function base() { return isAmount() ? amount() : price(field.stay.value, nights()); }
   function selfSend() { return field.emailThem.value === 'no'; }
   function stayLabel() {
+    if (isAmount()) return amountOk(amount()) ? dollars(amount()) + ' toward a stay' : 'An amount toward a stay';
     var people = field.guests.value === '4' ? 'four' : 'two';
     var stay = field.stay.value;
     if (stay === 'one') return 'One night for ' + people;
@@ -46,6 +57,7 @@
     return 'A stay for ' + people;
   }
   function total() {
+    if (isAmount()) return amountOk(amount()) ? amount() : 0;
     if (!field.stay.value) return 0;
     return price(field.stay.value, nights()) + (extra() > 0 ? extra() : 0);
   }
@@ -87,12 +99,15 @@
     $('nights-less').disabled = nights() <= 3;
     $('nights-more').disabled = nights() >= config.maxNights;
     $('gift-other').hidden = field.extra.value !== 'other';
+    $('gift-stay-only').hidden = isAmount();
+    $('gift-amount').hidden = !isAmount();
+    $('gift-amount-other').hidden = field.amount.value !== 'other';
     $('gift-day').hidden = field.when.value !== 'later';
     $('gift-email-them').hidden = selfSend();
     $('message-left').textContent = config.maxMessage - field.message.value.length;
 
     var sum = total();
-    var x = extra();
+    var x = isAmount() ? 0 : extra();
     var occasion = config.occasions[field.occasion.value];
     fillCard({
       greeting: occasion ? occasion.greeting : 'A gift for',
@@ -121,7 +136,7 @@
 
     if (current === steps.length - 1) {
       var rows = [
-        [stayLabel(), dollars(price(field.stay.value, nights()))],
+        [stayLabel(), dollars(base())],
         x > 0 ? ['Enhancements', dollars(x)] : null,
         due < sum ? [config.sale.percent + '% off', '−' + dollars(sum - due)] : null,
         x > 0 || due < sum ? ['Total', dollars(due)] : null,
@@ -186,6 +201,12 @@
 
   function check(step) {
     if (step === 'stay') {
+      if (isAmount()) {
+        if (!amountOk(amount())) {
+          return fail('Enter a whole dollar amount from ' + dollars(config.minAmount) + ' to ' + dollars(config.maxAmount) + '.', field.amount.value === 'other' ? field.otherAmount : form.querySelector('[name=amount]'));
+        }
+        return true;
+      }
       if (!field.stay.value) return fail('Choose how many nights.', form.querySelector('[name=stay]'));
       var x = extra();
       if (field.extra.value === 'other' && !(x >= 100 && x <= config.maxExtra && x % 100 === 0)) {
@@ -207,7 +228,7 @@
   }
 
   // ---- Draft, so cancelling on Stripe's page doesn't lose anything ----
-  var SAVED = ['guests', 'stay', 'nights', 'extra', 'otherExtra', 'recipientName', 'senderName', 'occasion', 'message', 'recipientEmail', 'buyerEmail', 'emailThem', 'when', 'sendOn'];
+  var SAVED = ['guests', 'amount', 'otherAmount', 'stay', 'nights', 'extra', 'otherExtra', 'recipientName', 'senderName', 'occasion', 'message', 'recipientEmail', 'buyerEmail', 'emailThem', 'when', 'sendOn'];
   function saveDraft() {
     var d = {};
     SAVED.forEach(function (k) { d[k] = field[k].value; });
@@ -233,7 +254,8 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        guests: Number(field.guests.value), stay: field.stay.value, nights: nights(), extra: extra(), total: sum, charge: charge(sum),
+        guests: isAmount() ? 0 : Number(field.guests.value), stay: isAmount() ? 'amount' : field.stay.value, amount: isAmount() ? amount() : 0,
+        nights: nights(), extra: isAmount() ? 0 : extra(), total: sum, charge: charge(sum),
         recipientName: field.recipientName.value, recipientEmail: selfSend() ? '' : field.recipientEmail.value, selfSend: selfSend(),
         senderName: field.senderName.value, buyerEmail: field.buyerEmail.value,
         occasion: field.occasion.value, message: field.message.value,

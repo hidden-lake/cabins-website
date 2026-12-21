@@ -6,6 +6,8 @@
   },
   "sale": { "percent": 10, "from": "2026-12-20", "through": "2026-12-31" },
   "maxNights": 14,
+  "minAmount": 2500,
+  "maxAmount": 200000,
   "extras": [5000, 10000, 20000],
   "maxExtra": 100000,
   "maxMessage": 200,

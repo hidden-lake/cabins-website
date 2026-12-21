@@ -22,6 +22,7 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 
 .gift-options { display: grid; gap: 0.6rem; }
 .gift-options.two { grid-template-columns: 1fr 1fr; }
+.gift-options.three { grid-template-columns: repeat(3, 1fr); }
 .gift-option { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.7rem 1.25rem; border: 1px solid #cfd4d1; border-radius: 6px; background: #fff; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .gift-option:hover { border-color: var(--color-primary); }
 .gift-option input, .gift-chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -30,8 +31,10 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 .gift-option b { font-weight: 600; }
 .gift-option small { display: block; color: var(--color-text-light); font-size: 0.8125rem; }
 .gift-option .amount { font-size: 0.75rem; color: var(--color-text-light); white-space: nowrap; }
-.gift-options.two .gift-option { flex-direction: column; justify-content: center; gap: 0.4rem; text-align: center; }
+.gift-options.two .gift-option, .gift-options.three .gift-option { flex-direction: column; justify-content: center; gap: 0.4rem; text-align: center; }
 .gift-option svg { fill: var(--color-primary); }
+.gift-dollar { height: 20px; color: var(--color-primary); font: 700 1.375rem/20px var(--font-body); }
+.gift-options.three .gift-option { padding-left: 0.5rem; padding-right: 0.5rem; }
 
 .gift-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .gift-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1.1rem; border: 1px solid #cfd4d1; border-radius: 22px; background: #fff; font-size: 0.9375rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
@@ -100,6 +103,9 @@ legend + [role=radiogroup] .gift-sub { margin-top: 0; }
 }
 @media (max-width: 480px) {
   .gift-step legend { font-size: 1.5rem; }
+  .gift-options.three { gap: 0.4rem; }
+  .gift-options.three .gift-option { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .gift-options.three b { font-size: 0.9375rem; white-space: nowrap; }
   .gift-pair { grid-template-columns: 1fr; }
   .gift-option { padding: 0.875rem 1rem; }
 }
