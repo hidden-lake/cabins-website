@@ -19,6 +19,9 @@
 import catalog from '../../data/enhancements.json';
 import { handleGift, runGiftCron } from './gift.js';
 import { handleAdmin } from './admin.js';
+import { runBookingsCron } from './bookings.js';
+
+const BOOKINGS_CRON = '0 16 * * *'; // 9 or 10 AM in Colorado
 
 const SITE = 'https://thecabinsatcountryroad.com';
 // Pages guests can be returned to after Stripe checkout
@@ -191,7 +194,7 @@ async function listOrders(env, cabin, checkin) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runGiftCron(env));
+    ctx.waitUntil(event.cron === BOOKINGS_CRON ? runBookingsCron(env) : runGiftCron(env));
   },
 
   async fetch(request, env, ctx) {
