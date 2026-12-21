@@ -111,3 +111,19 @@ orders still charge the old worker-side price.
 - Optional: give the worker a custom domain (e.g.
   `checkout.thecabinsatcountryroad.com`) in the Cloudflare dashboard → Worker →
   Settings → Domains & Routes, then update `CHECKOUT_ENDPOINT` to match.
+
+## Cabin bookings → ChatGPT ads (src/bookings.js)
+
+Every day at 16:00 UTC the worker reads the last four days of eviivo `purchase`
+events from Google Analytics. It sends those whose eviivo landing page carries
+`oppref` or `obref` to OpenAI Ads as `order_created`. Our Book Now links put both
+there (js/tracking.js). Setup:
+
+1. Google Cloud: create a service account, enable the **Google Analytics Data
+   API**, and create a JSON key for it.
+2. Google Analytics: Admin › Property access management, add the service
+   account's email as **Viewer**.
+3. `npx wrangler secret put GA_SERVICE_ACCOUNT < key.json`, and set
+   `GA_PROPERTY_ID` in wrangler.toml.
+4. `BOOKINGS_VALIDATE_ONLY = "1"` has OpenAI check the events without counting
+   them. Set it to `"0"` once the logs show them accepted.

@@ -3,9 +3,19 @@ main = "src/index.js"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Sends scheduled gift cards and picks up payments whose buyer closed the tab
+# Every 5 minutes: sends scheduled gift cards and picks up payments whose buyer
+# closed the tab. Daily: sends ChatGPT-ad cabin bookings to OpenAI (src/bookings.js).
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/5 * * * *", "0 16 * * *"]
+
+[vars]
+GA_PROPERTY_ID = ""            # Google Analytics property number (Admin > Property details)
+GA_TIMEZONE = "America/Denver" # the property's reporting time zone
+BOOKINGS_VALIDATE_ONLY = "1"     # "1": OpenAI checks cabin booking events without counting them (gift cards always count)
+
+# Keeps the worker's logs for a few days, so failed conversion reports can be found
+[observability]
+enabled = true
 
 # Gift card records (see README.md)
 [[d1_databases]]
@@ -18,3 +28,5 @@ database_id = "66e09d9e-1c2b-4ef1-a9ef-c3fa0462fc59"
 #   POSTMARK_TOKEN    - Postmark "Server API token" (same value as the SMTP username)
 #   ADMIN_PASSWORD    - password for the staff gift card list at /admin
 #   OPENAI_ADS_KEY    - optional, OpenAI Ads conversions API key
+#   GA_SERVICE_ACCOUNT - optional, Google service account JSON key with Viewer on
+#                        the Analytics property; needed to report cabin bookings

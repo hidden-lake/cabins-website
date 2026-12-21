@@ -29,10 +29,15 @@
   }
   var click = readClick();
 
+  // Google Analytics records the first booking page's full address, so the
+  // ChatGPT ad details ride along in it: the worker matches eviivo bookings
+  // back to the ad from there each day (worker/src/bookings.js).
   function bookingUrl(url) {
     var u = new URL(url, window.location.href);
-    Object.keys(click).forEach(function (key) {
-      if (!u.searchParams.has(key)) u.searchParams.set(key, click[key]);
+    var extra = { oppref: cookie('__oppref'), obref: cookie('__obref') };
+    Object.keys(click).forEach(function (key) { extra[key] = click[key]; });
+    Object.keys(extra).forEach(function (key) {
+      if (extra[key] && !u.searchParams.has(key)) u.searchParams.set(key, extra[key]);
     });
     return u.toString();
   }
@@ -98,6 +103,7 @@
     var href = link.getAttribute('href') || '';
     var place = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'body';
     if (href.indexOf(BOOKING_HOST) !== -1) {
+      link.href = href = bookingUrl(href); // the pixel's cookies may have arrived since page load
       startBooking({ link_url: href, link_text: (link.textContent || '').trim().slice(0, 100), location: place });
     } else if (href.indexOf('tel:') === 0) {
       ga('phone_click', { number: href.slice(4), location: place });
