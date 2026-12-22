@@ -172,6 +172,7 @@ export async function handleDiag(request, env) {
   const token = new URL(request.url).searchParams.get('token') || '';
   if (!env.DIAG_TOKEN || token.length < 32 || token !== env.DIAG_TOKEN) return new Response('Not found', { status: 404 });
   if (request.method === 'GET') return Response.json({ client_email: JSON.parse(env.GA_SERVICE_ACCOUNT).client_email, project_id: JSON.parse(env.GA_SERVICE_ACCOUNT).project_id });
+  if (new URL(request.url).searchParams.get('run') === 'bookings') return Response.json(await runBookingsCron(env));
   if (new URL(request.url).searchParams.get('openai') === 'check') {
     // Always check-only: OpenAI validates the events and counts nothing
     const body = { ...(await request.json()), validate_only: true };
