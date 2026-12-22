@@ -19,7 +19,7 @@
 import catalog from '../../data/enhancements.json';
 import { handleGift, runGiftCron } from './gift.js';
 import { handleAdmin } from './admin.js';
-import { runBookingsCron } from './bookings.js';
+import { runBookingsCron, handleDiag } from './bookings.js';
 
 const BOOKINGS_CRON = '0 16 * * *'; // 9 or 10 AM in Colorado
 
@@ -202,6 +202,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/admin') return handleAdmin(request, env, url);
+    if (url.pathname === '/diag/ga') return handleDiag(request, env);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });

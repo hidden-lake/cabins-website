@@ -16,9 +16,10 @@
  * BOOKINGS_VALIDATE_ONLY = "1" has OpenAI check the events without counting them.
  */
 
+import { sendEvents, PIXEL_ID } from './openai-ads.js';
+
 const EVIIVO_STREAM = '5760061250';
 const BOOKING_SITE = 'https://book.thecabinsatcountryroad.com/';
-const PIXEL_ID = '3dcYBbrfEQ3RdMDNiajgGV';
 
 export const bookingsConfigured = (env) =>
   Boolean(env.DB && env.GA_SERVICE_ACCOUNT && env.GA_PROPERTY_ID && env.OPENAI_ADS_KEY);
@@ -116,32 +117,21 @@ export function minuteToMs(minute, timeZone = 'America/Denver') {
 }
 
 // ---- Sending them ----
-async function report(env, booking, timestamp) {
-  const res = await fetch(`${env.OPENAI_ADS_API || 'https://bzr.openai.com'}/v1/events?pid=${PIXEL_ID}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.OPENAI_ADS_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      validate_only: env.BOOKINGS_VALIDATE_ONLY === '1',
-      events: [{
-        id: `booking-${booking.id}`,
-        type: 'order_created',
-        timestamp_ms: timestamp,
-        source_url: BOOKING_SITE,
-        action_source: 'web',
-        ...(booking.oppref && { oppref: booking.oppref }),
-        ...(booking.obref && { user: { obref: booking.obref } }),
-        data: {
-          type: 'contents',
-          amount: Math.round(booking.revenue * 100),
-          currency: 'USD',
-          contents: [{ id: 'cabin-stay', name: 'Cabin stay', content_type: 'product', quantity: 1 }],
-        },
-      }],
-    }),
-  });
-  const body = (await res.text()).slice(0, 300);
-  return { ok: res.ok, status: res.status, body };
-}
+const report = (env, booking, timestamp) => sendEvents(env, [{
+  id: `booking-${booking.id}`,
+  type: 'order_created',
+  timestamp_ms: timestamp,
+  source_url: BOOKING_SITE,
+  action_source: 'web',
+  ...(booking.oppref && { oppref: booking.oppref }),
+  ...(booking.obref && { user: { obref: booking.obref } }),
+  data: {
+    type: 'contents',
+    amount: Math.round(booking.revenue * 100),
+    currency: 'USD',
+    contents: [{ id: 'cabin-stay', name: 'Cabin stay', content_type: 'product', quantity: 1 }],
+  },
+}], { validateOnly: env.BOOKINGS_VALIDATE_ONLY === '1' });
 
 export async function runBookingsCron(env, now = Date.now()) {
   if (!bookingsConfigured(env)) return { skipped: true };
@@ -175,4 +165,29 @@ export async function runBookingsCron(env, now = Date.now()) {
   }
   console.log('Booking conversions', JSON.stringify(summary));
   return summary;
+}
+
+/** TEMPORARY: runs one Google Analytics report for setup checks. Remove with DIAG_TOKEN. */
+export async function handleDiag(request, env) {
+  const token = new URL(request.url).searchParams.get('token') || '';
+  if (!env.DIAG_TOKEN || token.length < 32 || token !== env.DIAG_TOKEN) return new Response('Not found', { status: 404 });
+  if (request.method === 'GET') return Response.json({ client_email: JSON.parse(env.GA_SERVICE_ACCOUNT).client_email, project_id: JSON.parse(env.GA_SERVICE_ACCOUNT).project_id });
+  if (new URL(request.url).searchParams.get('run') === 'bookings') return Response.json(await runBookingsCron(env));
+  if (new URL(request.url).searchParams.get('openai') === 'check') {
+    // Always check-only: OpenAI validates the events and counts nothing
+    const body = { ...(await request.json()), validate_only: true };
+    const res = await fetch(`https://bzr.openai.com/v1/events?pid=${PIXEL_ID}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_ADS_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    return new Response(`${res.status} ${(await res.text()).slice(0, 1500)}`);
+  }
+  try {
+    const access = await googleToken(JSON.parse(env.GA_SERVICE_ACCOUNT));
+    const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${env.GA_PROPERTY_ID}:runReport`, {
+      method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: await request.text(),
+    });
+    return new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
 }

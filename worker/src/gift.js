@@ -11,6 +11,7 @@
  */
 import config from '../../data/gift-cards.json';
 import { giftCardPdf, printable } from './gift-pdf.js';
+import { sendEvents } from './openai-ads.js';
 import { sendRecipientEmail, sendBuyerEmail, sendFailureAlert, wasAccepted } from './gift-email.js';
 
 const SITE = 'https://thecabinsatcountryroad.com';
@@ -329,31 +330,19 @@ async function tellBuyer(env, { id }, now = Date.now()) {
 /** Server-side copy of the browser's order_created event; same id, so OpenAI counts one. */
 async function reportConversion(env, row) {
   if (!env.OPENAI_ADS_KEY) return;
-  try {
-    const { oppref, obref } = JSON.parse(row.ad_click || '{}');
-    const res = await fetch(`${env.OPENAI_ADS_API || 'https://bzr.openai.com'}/v1/events?pid=3dcYBbrfEQ3RdMDNiajgGV`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env.OPENAI_ADS_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        events: [{
-          id: row.id,
-          type: 'order_created',
-          timestamp_ms: Date.now(),
-          source_url: `${SITE}/gift-certificates.html`,
-          action_source: 'web',
-          ...(oppref && { oppref }),
-          ...(obref && { user: { obref } }),
-          data: { type: 'contents', amount: priceAt(row.total_cents, row.created_at), currency: 'USD', contents: [{ id: 'gift-card', name: row.stay, content_type: 'product', quantity: 1 }] },
-        }],
-      }),
-    });
-    if (!res.ok) console.error('OpenAI conversion rejected', res.status, (await res.text()).slice(0, 300));
-  } catch (err) {
-    console.error('OpenAI conversion failed', err.message);
-  }
+  const { oppref, obref } = JSON.parse(row.ad_click || '{}');
+  const result = await sendEvents(env, [{
+    id: row.id,
+    type: 'order_created',
+    timestamp_ms: Date.now(),
+    source_url: `${SITE}/gift-certificates.html`,
+    action_source: 'web',
+    ...(oppref && { oppref }),
+    ...(obref && { user: { obref } }),
+    data: { type: 'contents', amount: priceAt(row.total_cents, row.created_at), currency: 'USD', contents: [{ id: 'gift-card', name: row.stay, content_type: 'product', quantity: 1 }] },
+  }]);
+  if (!result.ok) console.error('OpenAI conversion rejected', row.id, result.status, result.body);
 }
-
-// ---- Entry points ----
 
 export const giftsConfigured = (env) => Boolean(env.DB && env.STRIPE_SECRET_KEY && env.POSTMARK_TOKEN);
 
