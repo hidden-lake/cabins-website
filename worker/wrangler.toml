@@ -9,9 +9,9 @@ compatibility_flags = ["nodejs_compat"]
 crons = ["*/5 * * * *", "0 16 * * *"]
 
 [vars]
-GA_PROPERTY_ID = ""            # Google Analytics property number (Admin > Property details)
+GA_PROPERTY_ID = "353005815"   # Google Analytics property number (Admin > Property details)
 GA_TIMEZONE = "America/Denver" # the property's reporting time zone
-BOOKINGS_VALIDATE_ONLY = "1"     # "1": OpenAI checks cabin booking events without counting them (gift cards always count)
+BOOKINGS_VALIDATE_ONLY = "0"     # "1": OpenAI checks cabin booking events without counting them (gift cards always count)
 
 # Keeps the worker's logs for a few days, so failed conversion reports can be found
 [observability]
